@@ -17,7 +17,10 @@ Simply open [`index.html`](index.html) directly in any modern browser (works 100
 2. **Executive Persona Lenses (Unified Board / CFO / CTO / CIO)**
    - Dynamically highlights role-specific takeaways and navigates directly to the most relevant analytical views.
 
-3. **CFO FinOps & 3-Year TCO Engine**
+3. **CFO FinOps, Private Pricing & 3-Year TCO Engine**
+   - **AWS CloudFront Private Pricing** support: Switch between *On-Demand PAYG + EDP*, *CloudFront Security Savings Bundle (1-Yr · 30% off + 10% free WAF credit)*, *1-Yr Private Pricing Agreement (PPA)*, and *3-Yr Petabyte-Scale PPA* with adjustable private discount sliders (0–75%) and blended $/GB readout.
+   - **Cloudflare Enterprise Private Pricing** support: Switch between *Initial 1-Yr Enterprise Quote (6% YoY escalator)*, *Negotiated 1-Yr Private Deal (15–25% off · 3% YoY)*, and *Strategic 3-Yr Private Commit (25–40% off · 0% price lock)* with adjustable private discount sliders (0–50%) and bundled Bot/Argo/Workers discounts.
+   - Side-by-side **List vs. Negotiated Private Pricing** comparison card quantifying exact 3-year negotiated savings on both vendors.
    - Transparent line-by-line monthly and 3-year TCO comparison: regional tiered CloudFront DTO, $0 AWS origin fetch vs. AWS-to-Cloudflare Internet egress penalty, Shield Advanced, WAF Bot Control, Cloudflare Enterprise clean-traffic commitments, Workers/Argo/Cache Reserve, Enterprise Support, and SRE labor.
    - Interactive **Cache Hit Ratio (CHR) Crossover Curve** pinpointing the exact egress break-even inflection point.
    - **Bill-Shock & Attack-Spike Stress Test** (3x flash sale, 10B L7 bot/DDoS flood, and -15% CHR misconfiguration).

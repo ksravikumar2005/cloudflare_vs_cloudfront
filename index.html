@@ -594,8 +594,8 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: var(--text-muted);
-    white-space: nowrap;
   }
+  th.num { white-space: nowrap; }
   td {
     padding: 10px 12px;
     border-bottom: 1px solid var(--border);
@@ -941,15 +941,52 @@
       </div>
 
       <div class="control-group">
+        <div class="control-row"><label for="inAwsPricingTier">AWS CloudFront Pricing Model</label></div>
+        <select id="inAwsPricingTier">
+          <option value="payg">On-Demand PAYG + AWS EDP Only</option>
+          <option value="ssb">Security Savings Bundle (1-Yr · 30% + 10% WAF)</option>
+          <option value="ppa-1yr">AWS Private Pricing Agreement (1-Yr PPA)</option>
+          <option value="ppa-3yr" selected>AWS Private Pricing Agreement (3-Yr PB PPA)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
         <div class="control-row">
-          <label for="inAwsEdp">AWS EDP / Private Pricing Discount</label>
-          <span class="control-val" id="valAwsEdp">18%</span>
+          <label for="inAwsPpaDisc">AWS PPA / Bundle Discount (off List)</label>
+          <span class="control-val" id="valAwsPpaDisc">52%</span>
         </div>
-        <input type="range" id="inAwsEdp" min="0" max="40" step="2" value="18">
+        <input type="range" id="inAwsPpaDisc" min="0" max="75" step="1" value="52">
+        <div class="help-text">SSB: up to 30% · 1-Yr PPA: 30–45% · 3-Yr PB PPA: 45–70%+</div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="inAwsEdp">General AWS EDP Discount (WAF/Egress)</label>
+          <span class="control-val" id="valAwsEdp">20%</span>
+        </div>
+        <input type="range" id="inAwsEdp" min="0" max="35" step="1" value="20">
         <div class="toggle-row">
           <label for="inEdpCommit">Counts toward AWS EDP Commit Burn-Down</label>
           <input type="checkbox" id="inEdpCommit" checked>
         </div>
+      </div>
+
+      <div class="control-group" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border-strong);">
+        <div class="control-row"><label for="inCfPricingTier">Cloudflare Enterprise Pricing Model</label></div>
+        <select id="inCfPricingTier">
+          <option value="list-1yr">Initial Enterprise Quote (1-Yr · 6% YoY uplift)</option>
+          <option value="priv-1yr">Negotiated Private Deal (1-Yr · 3% YoY uplift)</option>
+          <option value="priv-3yr" selected>Strategic Private Commit (3-Yr · Price Lock)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="inCfPrivDisc">Cloudflare Private Negotiated Discount</label>
+          <span class="control-val" id="valCfPrivDisc" style="color:var(--cf-dark);background:var(--cf-bg);">30%</span>
+        </div>
+        <input type="range" id="inCfPrivDisc" min="0" max="50" step="1" value="30" style="accent-color:#f38020;">
+        <div class="help-text">1-Yr competitive deal: 15–25% · 3-Yr multi-product bundle: 25–40%</div>
       </div>
 
       <div class="control-group">
@@ -1205,8 +1242,31 @@
       <div class="card">
         <div class="card-header">
           <div>
+            <div class="card-title">Private Pricing &amp; Commercial Deal Impact (List vs. Negotiated)</div>
+            <div class="card-sub">Quantifies exact 3-Year savings from AWS CloudFront Private Pricing Agreements (PPA / Security Savings Bundle) vs. Cloudflare Enterprise Private Commits</div>
+          </div>
+        </div>
+        <div class="grid-2" id="privatePricingSummaryGrid" style="margin-bottom:16px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Commercial Lever</th>
+                <th>AWS CloudFront Private Pricing (PPA / SSB)</th>
+                <th>Cloudflare Enterprise Private Pricing</th>
+                <th>CFO Procurement Impact</th>
+              </tr>
+            </thead>
+            <tbody id="privatePricingMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
             <div class="card-title">Line-by-Line Monthly &amp; 3-Year TCO Financial Model</div>
-            <div class="card-sub">Includes AWS EDP/private pricing, CloudFront $0 AWS origin fetch, Shield Advanced, WAF Bot Control, Cloudflare Enterprise commit &amp; origin egress penalty</div>
+            <div class="card-sub">Reflects active private pricing tiers, annual renewal escalators, CloudFront $0 AWS origin fetch, Shield Advanced, WAF Bot Control, Cloudflare Enterprise commit &amp; origin egress penalty</div>
           </div>
         </div>
         <div class="table-wrap">
@@ -1414,13 +1474,27 @@
 (function() {
   'use strict';
 
+  const AWS_TIER_DEFAULTS = {
+    'payg': 0,
+    'ssb': 30,
+    'ppa-1yr': 40,
+    'ppa-3yr': 54
+  };
+  const CF_TIER_DEFAULTS = {
+    'list-1yr': 0,
+    'priv-1yr': 20,
+    'priv-3yr': 30
+  };
+
   const PRESETS = {
     'aws-retail': {
       name: 'AWS-Native Global Retail / E-Commerce',
       peakUsers: 3.0, reqPerUser: 20, payloadKb: 45, chr: 82,
       burstProfile: 'seasonal', apacShare: 25, originHost: 'aws-100',
       edgeCompute: 'minimal', purgeSpeed: 'standard', slaReq: '99.9',
-      threatLevel: 'elevated', teamModel: 'aws-centric', awsEdp: 24, edpCommit: true,
+      threatLevel: 'elevated', teamModel: 'aws-centric',
+      awsPricingTier: 'ppa-3yr', awsPpaDisc: 54, awsEdp: 20, edpCommit: true,
+      cfPricingTier: 'priv-3yr', cfPrivDisc: 28,
       pci: true, soc2: true, hipaa: false, fedramp: false, gdpr: true, china: false,
       wCost: 25, wSec: 20, wArch: 20, wOps: 20, wGov: 15
     },
@@ -1429,7 +1503,9 @@
       peakUsers: 6.0, reqPerUser: 30, payloadKb: 110, chr: 92,
       burstProfile: 'viral', apacShare: 45, originHost: 'multicloud',
       edgeCompute: 'heavy', purgeSpeed: 'instant', slaReq: '100',
-      threatLevel: 'elevated', teamModel: 'dedicated', awsEdp: 10, edpCommit: false,
+      threatLevel: 'elevated', teamModel: 'dedicated',
+      awsPricingTier: 'ppa-3yr', awsPpaDisc: 58, awsEdp: 12, edpCommit: false,
+      cfPricingTier: 'priv-3yr', cfPrivDisc: 35,
       pci: false, soc2: true, hipaa: false, fedramp: false, gdpr: true, china: true,
       wCost: 25, wSec: 20, wArch: 25, wOps: 15, wGov: 15
     },
@@ -1438,7 +1514,9 @@
       peakUsers: 2.0, reqPerUser: 35, payloadKb: 25, chr: 58,
       burstProfile: 'steady', apacShare: 25, originHost: 'hybrid',
       edgeCompute: 'moderate', purgeSpeed: 'cicd', slaReq: '100',
-      threatLevel: 'extreme', teamModel: 'lean', awsEdp: 14, edpCommit: false,
+      threatLevel: 'extreme', teamModel: 'lean',
+      awsPricingTier: 'ppa-1yr', awsPpaDisc: 38, awsEdp: 15, edpCommit: false,
+      cfPricingTier: 'priv-3yr', cfPrivDisc: 30,
       pci: true, soc2: true, hipaa: false, fedramp: false, gdpr: true, china: false,
       wCost: 15, wSec: 35, wArch: 15, wOps: 15, wGov: 20
     },
@@ -1447,7 +1525,9 @@
       peakUsers: 1.5, reqPerUser: 15, payloadKb: 40, chr: 82,
       burstProfile: 'steady', apacShare: 10, originHost: 'aws-100',
       edgeCompute: 'minimal', purgeSpeed: 'standard', slaReq: '99.9',
-      threatLevel: 'elevated', teamModel: 'aws-centric', awsEdp: 22, edpCommit: true,
+      threatLevel: 'elevated', teamModel: 'aws-centric',
+      awsPricingTier: 'ppa-3yr', awsPpaDisc: 48, awsEdp: 22, edpCommit: true,
+      cfPricingTier: 'priv-1yr', cfPrivDisc: 18,
       pci: true, soc2: true, hipaa: true, fedramp: true, gdpr: false, china: false,
       wCost: 20, wSec: 25, wArch: 15, wOps: 15, wGov: 25
     }
@@ -1489,8 +1569,12 @@
       slaReq: $('inSlaReq').value,
       threatLevel: $('inThreatLevel').value,
       teamModel: $('inTeamModel').value,
+      awsPricingTier: $('inAwsPricingTier').value,
+      awsPpaDisc: parseFloat($('inAwsPpaDisc').value) / 100,
       awsEdp: parseFloat($('inAwsEdp').value) / 100,
       edpCommit: $('inEdpCommit').checked,
+      cfPricingTier: $('inCfPricingTier').value,
+      cfPrivDisc: parseFloat($('inCfPrivDisc').value) / 100,
       pci: $('chkPci').checked,
       soc2: $('chkSoc2').checked,
       hipaa: $('chkHipaa').checked,
@@ -1520,8 +1604,12 @@
     $('inSlaReq').value = cfg.slaReq;
     $('inThreatLevel').value = cfg.threatLevel;
     $('inTeamModel').value = cfg.teamModel;
+    $('inAwsPricingTier').value = cfg.awsPricingTier || 'ppa-3yr';
+    $('inAwsPpaDisc').value = cfg.awsPpaDisc !== undefined ? cfg.awsPpaDisc : 54;
     $('inAwsEdp').value = cfg.awsEdp;
     $('inEdpCommit').checked = !!cfg.edpCommit;
+    $('inCfPricingTier').value = cfg.cfPricingTier || 'priv-3yr';
+    $('inCfPrivDisc').value = cfg.cfPrivDisc !== undefined ? cfg.cfPrivDisc : 28;
     $('chkPci').checked = !!cfg.pci;
     $('chkSoc2').checked = !!cfg.soc2;
     $('chkHipaa').checked = !!cfg.hipaa;
@@ -1539,9 +1627,9 @@
     else $('ovCfQuote').value = '';
   }
 
-  // Tiered AWS CloudFront DTO calculator (USD/month for given GB in NA/EU base rates)
-  function calcAwsDtoCost(gbTotal, apacShare, edpDiscount, overrideRate) {
-    if (overrideRate !== null) {
+  // Tiered AWS CloudFront DTO calculator (published list vs. private pricing PPA / SSB)
+  function calcAwsDtoCost(gbTotal, apacShare, pricingTier, ppaDisc, edpDiscount, overrideRate, forceList = false) {
+    if (overrideRate !== null && !forceList) {
       return gbTotal * overrideRate;
     }
     const tiers = [
@@ -1563,9 +1651,11 @@
     }
     // Non-NA/EU regions average ~1.34x NA/EU CloudFront DTO rates
     const geoMultiplier = (1 - apacShare) * 1.0 + apacShare * 1.34;
-    // Enterprise CloudFront Private Pricing Agreement (PPA) compresses published tiers at high volume
-    const scaleFactor = gbTotal > 500000 ? 0.62 : gbTotal > 150000 ? 0.72 : 0.85;
-    return baseCost * geoMultiplier * scaleFactor * (1 - edpDiscount);
+    const listCost = baseCost * geoMultiplier;
+    if (forceList) return listCost;
+    // In PAYG mode, only general AWS EDP applies; in SSB or PPA modes, custom PPA/bundle discount replaces list tiers (minimum EDP floor)
+    const effectiveDisc = pricingTier === 'payg' ? edpDiscount : Math.max(ppaDisc, edpDiscount);
+    return listCost * (1 - effectiveDisc);
   }
 
   // AWS Internet Egress rate (when Cloudflare pulls cache misses from AWS S3/ALB/EC2)
@@ -1599,13 +1689,19 @@
     const originMissGb = monthlyGb * (1 - chr);
     const originMissTb = originMissGb / 1024;
 
-    // --- AWS CLOUDFRONT COSTS ---
-    const awsDto = calcAwsDtoCost(monthlyGb, inp.apacShare, inp.awsEdp, inp.ovAwsRate);
-    const reqRatePer10k = ((1 - inp.apacShare) * 0.010 + inp.apacShare * 0.0125) * (1 - inp.awsEdp);
-    const awsReqs = (monthlyReqs / 10000) * reqRatePer10k;
-    // Origin Shield reduces origin hits; charged on misses reaching Origin Shield (~45% of misses after REC)
-    const awsOriginShield = (monthlyReqs * (1 - chr) * 0.45 / 10000) * 0.0075 * (1 - inp.awsEdp);
+    // --- AWS CLOUDFRONT COSTS (List vs. Negotiated Private Pricing) ---
+    const awsEffectiveCdnDisc = inp.awsPricingTier === 'payg' ? inp.awsEdp : Math.max(inp.awsPpaDisc, inp.awsEdp);
+    const awsDtoList = calcAwsDtoCost(monthlyGb, inp.apacShare, inp.awsPricingTier, inp.awsPpaDisc, inp.awsEdp, null, true);
+    const awsDto = calcAwsDtoCost(monthlyGb, inp.apacShare, inp.awsPricingTier, inp.awsPpaDisc, inp.awsEdp, inp.ovAwsRate, false);
+
+    const reqRateBase = (1 - inp.apacShare) * 0.010 + inp.apacShare * 0.0125;
+    const awsReqsList = (monthlyReqs / 10000) * reqRateBase;
+    // PPAs and Security Savings Bundles also discount HTTPS request fees and Origin Shield fees
+    const awsReqs = awsReqsList * (1 - awsEffectiveCdnDisc * 0.90);
+    const awsOriginShieldList = (monthlyReqs * (1 - chr) * 0.45 / 10000) * 0.0075;
+    const awsOriginShield = awsOriginShieldList * (1 - awsEffectiveCdnDisc * 0.85);
     const awsDelivery = awsDto + awsReqs + awsOriginShield;
+    const awsDeliveryList = awsDtoList + awsReqsList + awsOriginShieldList;
 
     // AWS Origin Egress: $0 for AWS origins! Non-AWS origins incur transit/cloud egress
     const nonAwsFraction = inp.originHost === 'aws-100' ? 0 :
@@ -1616,32 +1712,41 @@
 
     // AWS Security: Shield Advanced ($3,000/mo + DTO tiers) + WAF + Bot Control
     const useShieldAdv = inp.threatLevel !== 'standard' || inp.slaReq !== '99.9' || inp.peakUsers >= 2;
-    let awsShield = 0;
+    let awsShield = 0, awsShieldList = 0;
     if (useShieldAdv) {
       const shieldDto = Math.min(monthlyGb, 102400) * 0.025 +
                         Math.min(Math.max(monthlyGb - 102400, 0), 409600) * 0.015 +
                         Math.max(monthlyGb - 512000, 0) * 0.005;
-      awsShield = 3000 + shieldDto * (1 - inp.awsEdp * 0.5);
+      awsShieldList = 3000 + shieldDto;
+      // 3-Yr PPAs frequently negotiate deeper Shield Advanced DTO compression alongside EDP
+      const shieldDtoDisc = inp.awsPricingTier === 'ppa-3yr' ? Math.max(inp.awsEdp, 0.35) : inp.awsEdp * 0.7;
+      awsShield = 3000 + shieldDto * (1 - shieldDtoDisc);
     }
-    const awsWafBase = (monthlyReqs / 1e6) * (useShieldAdv ? 0.15 : 0.60) * (1 - inp.awsEdp);
-    // Scoped Bot Control: dynamic/API/login portion of traffic (30% Common, 10% Targeted under extreme)
+    const awsWafBaseList = (monthlyReqs / 1e6) * (useShieldAdv ? 0.15 : 0.60);
+    const awsWafBase = awsWafBaseList * (1 - inp.awsEdp);
+    // Scoped Bot Control: dynamic/API/login portion of traffic
     const dynamicRatio = clamp(1 - chr + 0.12, 0.15, 0.70);
-    let awsBotCost = 0;
+    let awsBotList = 0;
     if (inp.threatLevel === 'elevated') {
-      awsBotCost = (monthlyReqs * dynamicRatio / 1e6) * 1.0 * (1 - inp.awsEdp);
+      awsBotList = (monthlyReqs * dynamicRatio / 1e6) * 1.0;
     } else if (inp.threatLevel === 'extreme') {
-      awsBotCost = ((monthlyReqs * dynamicRatio * 0.65 / 1e6) * 1.0 +
-                    (monthlyReqs * dynamicRatio * 0.35 / 1e6) * 10.0) * (1 - inp.awsEdp);
+      awsBotList = (monthlyReqs * dynamicRatio * 0.65 / 1e6) * 1.0 +
+                   (monthlyReqs * dynamicRatio * 0.35 / 1e6) * 10.0;
     }
-    const awsSecurity = awsShield + awsWafBase + awsBotCost;
+    const awsBotCost = awsBotList * (1 - inp.awsEdp);
+    // Security Savings Bundle includes free AWS WAF credit up to 10% of committed CloudFront spend
+    const ssbWafCredit = inp.awsPricingTier === 'ssb' ? Math.min(awsWafBase + awsBotCost, awsDelivery * 0.10) : 0;
+    const awsSecurityList = awsShieldList + awsWafBaseList + awsBotList;
+    const awsSecurity = Math.max(0, awsShield + awsWafBase + awsBotCost - ssbWafCredit);
 
     // AWS Edge Compute + Real-time Logs + China Partition overhead
-    let awsEdge = 0;
-    if (inp.edgeCompute === 'minimal') awsEdge = (monthlyReqs * 0.20 / 1e6) * 0.10;
-    else if (inp.edgeCompute === 'moderate') awsEdge = (monthlyReqs * 0.25 / 1e6) * 0.65 + 450;
-    else awsEdge = (monthlyReqs * 0.45 / 1e6) * 1.60 + 1800;
-    const awsLogs = Math.min((monthlyReqs / 1e6) * 0.18, 9500) + (inp.china ? 5500 : 0);
-    const awsComputeAddons = (awsEdge + awsLogs) * (1 - inp.awsEdp * 0.5);
+    let awsEdgeList = 0;
+    if (inp.edgeCompute === 'minimal') awsEdgeList = (monthlyReqs * 0.20 / 1e6) * 0.10;
+    else if (inp.edgeCompute === 'moderate') awsEdgeList = (monthlyReqs * 0.25 / 1e6) * 0.65 + 450;
+    else awsEdgeList = (monthlyReqs * 0.45 / 1e6) * 1.60 + 1800;
+    const awsLogsList = Math.min((monthlyReqs / 1e6) * 0.18, 9500) + (inp.china ? 5500 : 0);
+    const awsComputeAddonsList = awsEdgeList + awsLogsList;
+    const awsComputeAddons = awsEdgeList * (1 - awsEffectiveCdnDisc * 0.5) + awsLogsList * (1 - inp.awsEdp * 0.5);
 
     // AWS CloudFront line-item rounding for exact dollar reconciliation
     const rAwsDelivery = Math.round(awsDelivery);
@@ -1655,52 +1760,70 @@
     const rAwsOpsSupport = Math.round(awsSupport + awsOpsFte + (inp.china ? 3500 : 0));
     const awsMonthly = awsSubTotal + rAwsOpsSupport;
 
-    // --- CLOUDFLARE ENTERPRISE COSTS ---
+    // AWS List baseline (0% PPA/EDP) for CFO savings comparison
+    const awsListSub = awsDeliveryList + awsOriginEgress + awsSecurityList + awsComputeAddonsList;
+    const awsListMonthly = Math.round(awsListSub + Math.max(1200, awsListSub * 0.045) + awsOpsFte + (inp.china ? 3500 : 0));
+    const awsAnnualEscalator = 0; // AWS CloudFront rates do not carry annual contract escalators
+    const aws3YrMultiplier = 36;
+    const awsEffectivePerGb = monthlyGb > 0 ? (awsDto / monthlyGb) : 0;
+
+    // --- CLOUDFLARE ENTERPRISE COSTS (Initial Quote vs. Negotiated Private Pricing) ---
+    const cfEffectiveDisc = inp.cfPricingTier === 'list-1yr' ? 0 : inp.cfPrivDisc;
+    const cfTbRateList = monthlyTb < 100 ? 28 : monthlyTb < 500 ? 22 : monthlyTb < 1500 ? 17.5 : 13.5;
+    const cfReqCommitList = (monthlyReqs / 1e6) * 0.42;
+    const cfDeliveryList = 7000 + (monthlyTb * cfTbRateList) + cfReqCommitList + (inp.slaReq === '100' ? 2000 : 0);
+
     let cfDelivery;
     if (inp.ovCfQuote !== null) {
       cfDelivery = inp.ovCfQuote;
     } else {
-      // Custom enterprise commit floor + clean TB + clean requests (aggressive volume curve at high TB)
-      const cfTbRate = monthlyTb < 100 ? 22 : monthlyTb < 500 ? 17 : monthlyTb < 1500 ? 13.5 : 10.5;
-      const cfReqCommit = (monthlyReqs / 1e6) * 0.32;
-      cfDelivery = 5500 + (monthlyTb * cfTbRate) + cfReqCommit;
-      if (inp.slaReq === '100') cfDelivery += 1500;
+      cfDelivery = cfDeliveryList * (1 - cfEffectiveDisc);
     }
 
     // Cloudflare Origin-Fetch Egress Penalty (CRITICAL CFO FACTOR!)
-    // Tiered Caching + Cache Reserve typically trims origin fetches by ~32% on cacheable misses
     const awsOriginFraction = inp.originHost === 'aws-100' ? 1.0 :
                               inp.originHost === 'aws-primary' ? 0.80 :
                               inp.originHost === 'multicloud' ? 0.45 : 0.15;
     const effectiveCfMissGb = originMissGb * (chr > 0.70 ? 0.68 : 0.88);
     const cfAwsEgressPenalty = calcAwsInternetEgress(effectiveCfMissGb * awsOriginFraction, inp.awsEdp);
-    // Remaining non-AWS origins benefit from Bandwidth Alliance / direct peering (~$0.012/GB avg)
     const cfOtherEgress = effectiveCfMissGb * (1 - awsOriginFraction) * 0.012;
     const cfOriginEgress = cfAwsEgressPenalty + cfOtherEgress;
 
     // Cloudflare Security: Unmetered L3/L4/L7 DDoS included; Enterprise Bot Mgmt & API Shield flat module
-    const cfSecurity = inp.threatLevel === 'standard' ? 1500 :
-                       inp.threatLevel === 'elevated' ? 3800 : 8500;
+    const cfSecurityList = inp.threatLevel === 'standard' ? 2000 :
+                           inp.threatLevel === 'elevated' ? 5200 : 11500;
+    // Private multi-year bundles heavily discount Bot Management / API Shield add-ons
+    const cfSecurity = cfSecurityList * (1 - cfEffectiveDisc * 0.85);
 
     // Cloudflare Add-ons: Workers, Argo Smart Routing, Cache Reserve, Logpush, China JD Cloud
-    const cfWorkers = inp.edgeCompute === 'minimal' ? 400 :
-                      inp.edgeCompute === 'moderate' ? 1800 + (monthlyReqs / 1e6) * 0.12 :
-                      4500 + (monthlyReqs / 1e6) * 0.28;
-    const cfArgo = (originMissTb * 12) + 1200;
-    const cfCacheReserveLogpush = 1600 + Math.min(monthlyTb * 1.4, 4000);
-    const cfChina = inp.china ? (4500 + monthlyTb * inp.apacShare * 18) : 0;
-    const cfComputeAddons = cfWorkers + cfArgo + cfCacheReserveLogpush + cfChina;
+    const cfWorkersList = inp.edgeCompute === 'minimal' ? 550 :
+                          inp.edgeCompute === 'moderate' ? 2400 + (monthlyReqs / 1e6) * 0.15 :
+                          6000 + (monthlyReqs / 1e6) * 0.34;
+    const cfArgoList = (originMissTb * 15) + 1500;
+    const cfCacheReserveLogpushList = 2200 + Math.min(monthlyTb * 1.8, 5000);
+    const cfChinaList = inp.china ? (5500 + monthlyTb * inp.apacShare * 22) : 0;
+    const cfComputeAddonsList = cfWorkersList + cfArgoList + cfCacheReserveLogpushList + cfChinaList;
+    const cfComputeAddons = cfComputeAddonsList * (1 - cfEffectiveDisc * 0.75);
 
     // Support (Dedicated CSM/SE + 24/7 phone included in Enterprise) + Ops FTE Allocation
     const cfOpsFte = inp.teamModel === 'aws-centric' ? 5400 :
                      inp.teamModel === 'lean' ? 3000 : 3400;
 
-    const rCfDelivery = Math.round(cfDelivery);
+    // Annual Escalator Impact over 3 Years (1-Yr List = 6% YoY; 1-Yr Negotiated = 3% YoY; 3-Yr Private Lock = 0% YoY)
+    const cfEscalator = inp.cfPricingTier === 'list-1yr' ? 0.06 : (inp.cfPricingTier === 'priv-1yr' ? 0.03 : 0.00);
+    const cf3YrAvgFactor = (1 + (1 + cfEscalator) + Math.pow(1 + cfEscalator, 2)) / 3;
+
+    const rCfDelivery = Math.round(cfDelivery * cf3YrAvgFactor);
     const rCfOriginEgress = Math.round(cfOriginEgress);
-    const rCfSecurity = Math.round(cfSecurity);
-    const rCfComputeAddons = Math.round(cfComputeAddons);
+    const rCfSecurity = Math.round(cfSecurity * cf3YrAvgFactor);
+    const rCfComputeAddons = Math.round(cfComputeAddons * cf3YrAvgFactor);
     const rCfOpsSupport = Math.round(cfOpsFte);
     const cfMonthly = rCfDelivery + rCfOriginEgress + rCfSecurity + rCfComputeAddons + rCfOpsSupport;
+
+    // Cloudflare Initial List baseline (0% private discount + 6% annual escalator) for CFO savings comparison
+    const cfListEscFactor = (1 + 1.06 + 1.06 * 1.06) / 3;
+    const cfListMonthly = Math.round((cfDeliveryList + cfSecurityList + cfComputeAddonsList) * cfListEscFactor + cfOriginEgress + cfOpsFte);
+    const cfEffectivePerGb = monthlyGb > 0 ? (rCfDelivery / monthlyGb) : 0;
 
     // Stress Test: 10B L7 Bot/DDoS Attack Month + 3x Flash-Sale Burst Month
     const awsAttackDelta = Math.round(useShieldAdv
@@ -1709,7 +1832,7 @@
     const cfAttackDelta = 0;
 
     const awsFlashDelta = Math.round(rAwsDelivery * 1.15 + rAwsSecurity * 0.45);
-    const cfFlashDelta = Math.round(rCfDelivery * 0.18 + rCfOriginEgress * 1.05);
+    const cfFlashDelta = Math.round(rCfDelivery * (inp.cfPricingTier === 'priv-3yr' ? 0.12 : 0.22) + rCfOriginEgress * 1.05);
 
     return {
       peakRps, monthlyReqs, monthlyGb, monthlyTb, originMissTb,
@@ -1720,7 +1843,13 @@
         computeAddons: rAwsComputeAddons,
         opsSupport: rAwsOpsSupport,
         monthly: awsMonthly,
-        threeYear: awsMonthly * 36,
+        threeYear: awsMonthly * aws3YrMultiplier,
+        listMonthly: awsListMonthly,
+        listThreeYear: awsListMonthly * 36,
+        privateSavings3Yr: Math.max(0, (awsListMonthly - awsMonthly) * 36),
+        ssbWafCredit: Math.round(ssbWafCredit),
+        effectivePerGb: awsEffectivePerGb,
+        escalator: awsAnnualEscalator,
         attackDelta: awsAttackDelta,
         flashDelta: awsFlashDelta,
         useShieldAdv
@@ -1733,6 +1862,11 @@
         opsSupport: rCfOpsSupport,
         monthly: cfMonthly,
         threeYear: cfMonthly * 36,
+        listMonthly: cfListMonthly,
+        listThreeYear: cfListMonthly * 36,
+        privateSavings3Yr: Math.max(0, (cfListMonthly - cfMonthly) * 36),
+        effectivePerGb: cfEffectivePerGb,
+        escalator: cfEscalator,
         attackDelta: cfAttackDelta,
         flashDelta: cfFlashDelta
       }
@@ -2041,7 +2175,11 @@
     $('valPayloadKb').textContent = inp.payloadKb + ' KB';
     $('valChr').textContent = Math.round(inp.chr * 100) + '%';
     $('valApacShare').textContent = Math.round(inp.apacShare * 100) + '%';
+    $('valAwsPpaDisc').textContent = (inp.awsPricingTier === 'payg' ? 0 : Math.round(inp.awsPpaDisc * 100)) + '%';
+    $('inAwsPpaDisc').disabled = (inp.awsPricingTier === 'payg');
     $('valAwsEdp').textContent = Math.round(inp.awsEdp * 100) + '%';
+    $('valCfPrivDisc').textContent = (inp.cfPricingTier === 'list-1yr' ? 0 : Math.round(inp.cfPrivDisc * 100)) + '%';
+    $('inCfPrivDisc').disabled = (inp.cfPricingTier === 'list-1yr');
     $('valWCost').textContent = Math.round(ev.weights.cost * 100) + '%';
     $('valWSec').textContent = Math.round(ev.weights.sec * 100) + '%';
     $('valWArch').textContent = Math.round(ev.weights.arch * 100) + '%';
@@ -2137,6 +2275,7 @@
     // Render Tab 2: FinOps Charts & Tables
     renderCostBarChart(ev.fin);
     renderChrCurve(inp);
+    renderPrivatePricingComparison(inp, ev.fin);
     renderTcoTable(inp, ev.fin);
     renderStressTable(inp, ev.fin);
 
@@ -2252,13 +2391,90 @@
     $('scoreMatrixBody').innerHTML = html;
   }
 
+  function renderPrivatePricingComparison(inp, fin) {
+    const awsTierLabels = {
+      'payg': 'On-Demand PAYG + AWS EDP Only',
+      'ssb': 'CloudFront Security Savings Bundle (1-Yr)',
+      'ppa-1yr': 'AWS Private Pricing Agreement (1-Yr PPA)',
+      'ppa-3yr': 'AWS Private Pricing Agreement (3-Yr PB PPA)'
+    };
+    const cfTierLabels = {
+      'list-1yr': 'Initial Enterprise List Quote (1-Yr · 6% YoY uplift)',
+      'priv-1yr': 'Negotiated Enterprise Private Deal (1-Yr · 3% YoY uplift)',
+      'priv-3yr': 'Strategic Multi-Year Private Commit (3-Yr · 0% Price Lock)'
+    };
+
+    const awsPctOff = fin.aws.listThreeYear > 0 ? Math.round((fin.aws.privateSavings3Yr / fin.aws.listThreeYear) * 100) : 0;
+    const cfPctOff = fin.cf.listThreeYear > 0 ? Math.round((fin.cf.privateSavings3Yr / fin.cf.listThreeYear) * 100) : 0;
+
+    $('privatePricingSummaryGrid').innerHTML = `
+      <div class="callout info">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+          <strong>AWS CloudFront Private Pricing Model</strong>
+          <span class="pill-badge pill-aws">-${awsPctOff}% vs List</span>
+        </div>
+        <div style="font-size:12px;margin-bottom:6px;">Active Tier: <strong>${awsTierLabels[inp.awsPricingTier]}</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;border-top:1px solid var(--aws-border);padding-top:6px;">
+          <span>Published List 3-Yr TCO: <s>${fmtMoney(fin.aws.listThreeYear)}</s></span>
+          <strong>Private 3-Yr: ${fmtMoney(fin.aws.threeYear)}</strong>
+        </div>
+        <div style="font-size:12px;margin-top:4px;color:var(--aws-dark);font-weight:700;">
+          3-Yr Negotiated Savings: ${fmtMoney(fin.aws.privateSavings3Yr)} · Blended Edge DTO: $${fin.aws.effectivePerGb.toFixed(4)}/GB${fin.aws.ssbWafCredit > 0 ? ` · Includes ${fmtMoney(fin.aws.ssbWafCredit)}/mo Free WAF Credit` : ''}
+        </div>
+      </div>
+
+      <div class="callout" style="background:var(--cf-bg);border-color:var(--cf-border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+          <strong>Cloudflare Enterprise Private Pricing Model</strong>
+          <span class="pill-badge pill-cf">-${cfPctOff}% vs List</span>
+        </div>
+        <div style="font-size:12px;margin-bottom:6px;">Active Tier: <strong>${cfTierLabels[inp.cfPricingTier]}</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;border-top:1px solid var(--cf-border);padding-top:6px;">
+          <span>Initial Quote 3-Yr TCO: <s>${fmtMoney(fin.cf.listThreeYear)}</s></span>
+          <strong>Private 3-Yr: ${fmtMoney(fin.cf.threeYear)}</strong>
+        </div>
+        <div style="font-size:12px;margin-top:4px;color:var(--cf-dark);font-weight:700;">
+          3-Yr Negotiated Savings: ${fmtMoney(fin.cf.privateSavings3Yr)} · Blended Edge Rate: $${fin.cf.effectivePerGb.toFixed(4)}/GB · YoY Escalator: ${Math.round(fin.cf.escalator * 100)}%
+        </div>
+      </div>
+    `;
+
+    const rows = [
+      [
+        'Eligibility & Commit Floor',
+        'Security Savings Bundle: $100/mo self-service (1-Yr). Private Pricing Agreement (PPA): Custom NDA typically starting at 10–100+ TB/mo commit.',
+        'All Enterprise contracts are custom private quotes starting ~$5K/mo ($60K/yr). Deep private tiering kicks in at $150K–$1M+/yr multi-year commits.',
+        'At ' + Math.round(fin.monthlyTb) + ' TB/mo, you easily qualify for top-tier private pricing on BOTH vendors.'
+      ],
+      [
+        'Typical Private Discount Depth',
+        'SSB: flat 30% off CloudFront + 10% free WAF credit. 1-Yr PPA: 30–45% off list. 3-Yr PB-scale PPA: 45–70%+ off published DTO & request tiers.',
+        '1-Yr competitive displacement (vs Akamai/AWS): 15–25% off initial quote. 3-Yr multi-product pool (CDN + Bot + Workers + R2): 25–40% off.',
+        'Never evaluate AWS CloudFront at published PAYG list prices — a 3-Yr PPA frequently slashes CloudFront TCO by 35–55%.'
+      ],
+      [
+        'Bundled Extras & Credits',
+        'SSB includes 10% free AWS WAF usage. PPAs count 100% toward AWS EDP annual spend commitments and can compress Shield Advanced DTO tiers.',
+        'Private deals bundle Clean-Traffic-Only DDoS immunity, 95th-percentile burst forgiveness, and discounted Bot Management / Argo / Cache Reserve / Logpush.',
+        'Bundle all security & edge modules in Year 1; post-signing add-ons lose negotiation leverage.'
+      ],
+      [
+        'Multi-Year Escalators & Renewal Risk',
+        'No annual price escalators during or after PPA term; however, under-consuming your committed TB/spend creates unused commitment risk.',
+        'Initial 1-Yr quotes typically carry 5–7% annual renewal escalators. A 3-Yr private commit flatlines pricing (0–3% cap), but Year-4 renewal leverage weakens if deeply coupled to Workers.',
+        'Demand a 0% multi-year price lock + ≤5% Year-4 renewal cap in Cloudflare, and realistic ramp commitments in AWS PPA.'
+      ]
+    ];
+    $('privatePricingMatrixBody').innerHTML = rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td style="color:var(--text-muted);">${r[3]}</td></tr>`).join('');
+  }
+
   function renderTcoTable(inp, fin) {
     const rows = [
       {
         cat: 'Edge CDN Delivery, Requests & Origin Shield',
         aws: fin.aws.delivery,
         cf: fin.cf.delivery,
-        note: `AWS: Regional tiered DTO (${Math.round(inp.awsEdp*100)}% EDP) + HTTPS reqs + Origin Shield. CF: Enterprise clean-traffic flat commit.`
+        note: `AWS: ${inp.awsPricingTier.toUpperCase()} (${inp.awsPricingTier === 'payg' ? Math.round(inp.awsEdp*100) + '% EDP' : Math.round(inp.awsPpaDisc*100) + '% off list'}, $${fin.aws.effectivePerGb.toFixed(4)}/GB). CF: ${inp.cfPricingTier.toUpperCase()} (${Math.round(inp.cfPrivDisc*100)}% private disc, ${Math.round(fin.cf.escalator*100)}% YoY).`
       },
       {
         cat: 'Origin-Fetch Cloud Egress Penalty',
@@ -2659,8 +2875,8 @@
       `- **Origin Hosting:** ${inp.originHost} · **Threat Exposure:** ${inp.threatLevel} · **SLA:** ${inp.slaReq}%`,
       ``,
       `## 3-Year TCO Summary (CFO)`,
-      `- **AWS CloudFront:** ${fmtMoney(ev.fin.aws.monthly)}/mo | **${fmtMoney(ev.fin.aws.threeYear)} (3-Yr TCO)**`,
-      `- **Cloudflare Enterprise:** ${fmtMoney(ev.fin.cf.monthly)}/mo | **${fmtMoney(ev.fin.cf.threeYear)} (3-Yr TCO)**`,
+      `- **AWS CloudFront (${inp.awsPricingTier.toUpperCase()} · ${inp.awsPricingTier === 'payg' ? Math.round(inp.awsEdp*100) + '% EDP' : Math.round(inp.awsPpaDisc*100) + '% Private Disc'}):** ${fmtMoney(ev.fin.aws.monthly)}/mo | **${fmtMoney(ev.fin.aws.threeYear)} (3-Yr TCO)** *(saves ${fmtMoney(ev.fin.aws.privateSavings3Yr)} vs list)*`,
+      `- **Cloudflare Enterprise (${inp.cfPricingTier.toUpperCase()} · ${Math.round(inp.cfPrivDisc*100)}% Private Disc):** ${fmtMoney(ev.fin.cf.monthly)}/mo | **${fmtMoney(ev.fin.cf.threeYear)} (3-Yr TCO)** *(saves ${fmtMoney(ev.fin.cf.privateSavings3Yr)} vs initial quote)*`,
       `- **Attack-Spike Exposure (10B L7 Flood):** AWS +${fmtMoney(ev.fin.aws.attackDelta)} vs Cloudflare $0`,
       ``,
       `## C-Suite Alignment`,
@@ -2676,6 +2892,16 @@
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 2400);
   }
+
+  // Auto-update benchmark private discount slider when switching pricing tier dropdown
+  $('inAwsPricingTier').addEventListener('change', e => {
+    const def = AWS_TIER_DEFAULTS[e.target.value];
+    if (def !== undefined) $('inAwsPpaDisc').value = def;
+  });
+  $('inCfPricingTier').addEventListener('change', e => {
+    const def = CF_TIER_DEFAULTS[e.target.value];
+    if (def !== undefined) $('inCfPrivDisc').value = def;
+  });
 
   // Event Wiring
   document.querySelectorAll('.sidebar input, .sidebar select').forEach(el => {
@@ -2776,7 +3002,9 @@
           ...inp,
           chr: inp.chr <= 1 ? Math.round(inp.chr * 100) : inp.chr,
           apacShare: inp.apacShare <= 1 ? Math.round(inp.apacShare * 100) : inp.apacShare,
-          awsEdp: inp.awsEdp <= 1 ? Math.round(inp.awsEdp * 100) : inp.awsEdp
+          awsEdp: inp.awsEdp <= 1 ? Math.round(inp.awsEdp * 100) : inp.awsEdp,
+          awsPpaDisc: inp.awsPpaDisc !== undefined ? (inp.awsPpaDisc <= 1 ? Math.round(inp.awsPpaDisc * 100) : inp.awsPpaDisc) : 54,
+          cfPrivDisc: inp.cfPrivDisc !== undefined ? (inp.cfPrivDisc <= 1 ? Math.round(inp.cfPrivDisc * 100) : inp.cfPrivDisc) : 28
         };
         applyInputsToDOM(normalized);
         renderAll();
