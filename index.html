@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Enterprise CDN Factual Comparison: AWS CloudFront Stack vs Cloudflare</title>
+<title>AWS CloudFront Stack vs. Cloudflare: Pricing &amp; Technical Comparison</title>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -424,8 +424,8 @@
     <div class="brand">
       <div class="brand-badge">CDN</div>
       <div>
-        <h1>Enterprise CDN Factual Comparison: AWS CloudFront Stack vs. Cloudflare</h1>
-        <p>Objective, Cited Public &amp; Private Pricing Data, Component Parity, Architecture, SLA &amp; Operations Reference for CIO / CTO / CFO / CISO</p>
+        <h1>AWS CloudFront Stack vs. Cloudflare</h1>
+        <p>Public &amp; private pricing calculator, component parity, architecture, SLAs, and security data for CIO, CTO, CFO, and CISO teams</p>
       </div>
     </div>
     <div class="topbar-controls">
@@ -459,31 +459,31 @@
     </div>
 
     <div class="preset-bar">
-      <div class="preset-label">High-Scale Traffic Profiles (Millions / Hr)</div>
+      <div class="preset-label">Sample Traffic Profiles (Millions / Hr)</div>
       <div class="preset-grid">
-        <button class="preset-btn active" data-preset="retail">E-Commerce / Retail<span>3M users/hr · 85% CHR</span></button>
-        <button class="preset-btn" data-preset="media">Global Media / Portal<span>6M users/hr · 92% CHR</span></button>
-        <button class="preset-btn" data-preset="api">High-Volume API / SaaS<span>2M users/hr · 55% CHR</span></button>
-        <button class="preset-btn" data-preset="peak">Mega-Event / 10M Hr<span>10M users/hr · 90% CHR</span></button>
+        <button class="preset-btn active" data-preset="retail">E-Commerce / Retail<span>3M users/hr, 85% CHR</span></button>
+        <button class="preset-btn" data-preset="media">Global Media / Portal<span>6M users/hr, 92% CHR</span></button>
+        <button class="preset-btn" data-preset="api">API / SaaS Platform<span>2M users/hr, 55% CHR</span></button>
+        <button class="preset-btn" data-preset="peak">High-Traffic Peak<span>10M users/hr, 90% CHR</span></button>
       </div>
     </div>
 
     <div class="telemetry-strip">
       <div class="tel-item">
         <div class="tel-label">Peak Request Rate</div>
-        <div class="tel-val" id="telPeakRps">—</div>
+        <div class="tel-val" id="telPeakRps">-</div>
       </div>
       <div class="tel-item">
         <div class="tel-label">Monthly Requests</div>
-        <div class="tel-val" id="telMonthlyReq">—</div>
+        <div class="tel-val" id="telMonthlyReq">-</div>
       </div>
       <div class="tel-item">
         <div class="tel-label">Monthly Edge DTO</div>
-        <div class="tel-val" id="telMonthlyTb">—</div>
+        <div class="tel-val" id="telMonthlyTb">-</div>
       </div>
       <div class="tel-item">
         <div class="tel-label">Origin Fetch (Misses)</div>
-        <div class="tel-val" id="telOriginTb">—</div>
+        <div class="tel-val" id="telOriginTb">-</div>
       </div>
     </div>
 
@@ -529,7 +529,7 @@
           <span class="control-val" id="valAvgToPeak">38%</span>
         </div>
         <input type="range" id="inAvgToPeak" min="15" max="75" step="1" value="38">
-        <div class="help-text">Monthly Requests = Peak Req/Hr × Utilization × 730 hrs</div>
+        <div class="help-text">Monthly Requests = Peak Req/Hr x Utilization x 730 hrs</div>
       </div>
 
       <div class="control-group">
@@ -560,7 +560,7 @@
       <div class="check-list">
         <label class="check-item">
           <input type="checkbox" id="chkOriginShield" checked>
-          <div><strong>CloudFront Origin Shield</strong><small>$0.0075–$0.010/10K reqs (centralized cache layer)</small></div>
+          <div><strong>CloudFront Origin Shield</strong><small>$0.0075 to $0.010 per 10K reqs (centralized cache layer)</small></div>
         </label>
         <label class="check-item">
           <input type="checkbox" id="chkWaf" checked>
@@ -568,15 +568,15 @@
         </label>
         <label class="check-item">
           <input type="checkbox" id="chkShieldAdv" checked>
-          <div><strong>AWS Shield Advanced (L3/L4/L7 DDoS + 24/7 SRT)</strong><small>$3,000/mo org fee (1-yr commit) + $0.025→$0.015/GB CloudFront DTO</small></div>
+          <div><strong>AWS Shield Advanced (L3/L4/L7 DDoS + 24/7 SRT)</strong><small>$3,000/mo org fee (1-yr commit) + $0.025 to $0.010/GB CloudFront DTO</small></div>
         </label>
         <label class="check-item">
           <input type="checkbox" id="chkBotCommon" checked>
-          <div><strong>AWS WAF Bot Control — Common</strong><small>$10/mo + $1.00/M reqs (billed separately from Shield Adv; bundled in Feb 2027 WAF update)</small></div>
+          <div><strong>AWS WAF Bot Control: Common</strong><small>$10/mo + $1.00/M reqs (billed separately from Shield Adv; bundled in Feb 2027 WAF update)</small></div>
         </label>
         <label class="check-item">
           <input type="checkbox" id="chkBotTargeted">
-          <div><strong>AWS WAF Bot Control — Targeted (Dynamic Paths)</strong><small>$10/mo + $10.00/M reqs on inspected dynamic/auth paths (15% of reqs modeled; $5/M from Feb 2027)</small></div>
+          <div><strong>AWS WAF Bot Control: Targeted (Dynamic Paths)</strong><small>$10/mo + $10.00/M reqs on inspected dynamic/auth paths (15% of reqs modeled; $5/M from Feb 2027)</small></div>
         </label>
         <label class="check-item">
           <input type="checkbox" id="chkRoute53" checked>
@@ -692,43 +692,42 @@
   <!-- RIGHT MAIN WORKSPACE -->
   <main class="main-content">
     <div class="print-header">
-      <h1 style="font-size:19px;font-weight:800;">Enterprise CDN Factual Comparison: AWS CloudFront Stack vs. Cloudflare</h1>
-      <p style="color:#475569;margin-top:4px;" id="printMetaLine">Objective Public &amp; Private Pricing, Architecture, Operations, and Security Fact Sheet</p>
+      <h1 style="font-size:19px;font-weight:800;">AWS CloudFront Stack vs. Cloudflare: Pricing &amp; Technical Comparison</h1>
+      <p style="color:#475569;margin-top:4px;" id="printMetaLine">Public &amp; Private Pricing, Component Parity, Architecture, SLAs, and Security Data</p>
     </div>
 
-    <!-- NEUTRAL EXECUTIVE SUMMARY CARD (NO RECOMMENDATIONS / NO SCORES) -->
-    <section class="summary-card" aria-label="Objective Cost and Persona Summary">
+    <section class="summary-card" aria-label="Cost and Persona Summary">
       <div class="summary-header">
         <div>
           <div class="summary-eyebrow">
-            <span class="pill-badge pill-neutral">FACTUAL DECISION SUPPORT — NO VENDOR RECOMMENDATION</span>
-            <span id="pricingModeBadge" class="pill-badge pill-aws">Pricing Mode: Public Published List Rates (0% Private Discount)</span>
+            <span class="pill-badge pill-neutral">DATA COMPARISON WORKSHEET</span>
+            <span id="pricingModeBadge" class="pill-badge pill-aws">Pricing Mode: Public List Rates (0% Private Discount)</span>
           </div>
-          <h2 class="summary-title">Side-by-Side Enterprise Stack &amp; Commercial Fact Sheet</h2>
-          <p class="summary-sub">All figures below are computed strictly from published AWS and Cloudflare rate cards plus your configured workload and optional private-pricing sliders. Because Amazon CloudFront is a delivery service only, the AWS total reflects the full companion component stack toggled in Section 2.</p>
+          <h2 class="summary-title">Monthly &amp; 3-Year Cost and Technical Overview</h2>
+          <p class="summary-sub">Figures below are calculated from published AWS and Cloudflare rate cards plus your traffic inputs and optional private-pricing sliders. Because Amazon CloudFront covers CDN delivery only, the AWS total includes the companion services selected in Section 2.</p>
         </div>
       </div>
 
       <div class="kpi-strip">
         <div class="kpi-cell aws-accent">
-          <div class="kpi-label">AWS Stack — Public List / Mo</div>
-          <div class="kpi-value" id="kpiAwsPublicMo" style="color:var(--aws-dark);">—</div>
-          <div class="kpi-meta" id="kpiAwsPublic3Yr">— (3-Yr Public List)</div>
+          <div class="kpi-label">AWS Stack (Public List / Mo)</div>
+          <div class="kpi-value" id="kpiAwsPublicMo" style="color:var(--aws-dark);">-</div>
+          <div class="kpi-meta" id="kpiAwsPublic3Yr">- (3-Yr Public List)</div>
         </div>
         <div class="kpi-cell aws-accent">
-          <div class="kpi-label">AWS Stack — Private Adjusted / Mo</div>
-          <div class="kpi-value" id="kpiAwsPrivMo" style="color:var(--aws-dark);">—</div>
-          <div class="kpi-meta" id="kpiAwsPrivMeta">—</div>
+          <div class="kpi-label">AWS Stack (Private Adjusted / Mo)</div>
+          <div class="kpi-value" id="kpiAwsPrivMo" style="color:var(--aws-dark);">-</div>
+          <div class="kpi-meta" id="kpiAwsPrivMeta">-</div>
         </div>
         <div class="kpi-cell cf-accent">
-          <div class="kpi-label">Cloudflare + Origin Egress (Base) / Mo</div>
-          <div class="kpi-value" id="kpiCfPublicMo" style="color:var(--cf-dark);">—</div>
-          <div class="kpi-meta" id="kpiCfPublicMeta">—</div>
+          <div class="kpi-label">Cloudflare + Origin Egress (Base / Mo)</div>
+          <div class="kpi-value" id="kpiCfPublicMo" style="color:var(--cf-dark);">-</div>
+          <div class="kpi-meta" id="kpiCfPublicMeta">-</div>
         </div>
         <div class="kpi-cell cf-accent">
-          <div class="kpi-label">Cloudflare Stack — Private Adjusted / Mo</div>
-          <div class="kpi-value" id="kpiCfPrivMo" style="color:var(--cf-dark);">—</div>
-          <div class="kpi-meta" id="kpiCfPrivMeta">—</div>
+          <div class="kpi-label">Cloudflare Stack (Private Adjusted / Mo)</div>
+          <div class="kpi-value" id="kpiCfPrivMo" style="color:var(--cf-dark);">-</div>
+          <div class="kpi-meta" id="kpiCfPrivMeta">-</div>
         </div>
       </div>
 
@@ -800,8 +799,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">Cache Hit Ratio (CHR) Origin-Egress Sensitivity Curve</div>
-              <div class="card-sub">Shows how monthly AWS Internet Egress ($0.09→$0.05/GB) changes across 50%–98% CHR vs. CloudFront ($0.00/GB AWS origin fetch)</div>
+              <div class="card-title">Cache Hit Ratio (CHR) Origin-Egress Curve</div>
+              <div class="card-sub">Monthly AWS Internet Egress ($0.09 to $0.05/GB) across 50%-98% CHR vs. CloudFront ($0.00/GB AWS origin fetch)</div>
             </div>
           </div>
           <div class="chart-wrap">
@@ -881,7 +880,7 @@
               </tr>
               <tr>
                 <td><strong>Custom Private Pricing (NDA)</strong></td>
-                <td><strong>AWS Private Pricing Agreement (PPA):</strong> Custom multi-year per-GB and per-request rate tables negotiated with AWS account teams (typically starting at 10–100+ TB/mo commitments) and aligned with AWS Enterprise Discount Program (EDP) spend retirement. <a class="cite" href="#ref-aws-cf-price">[AWS-CF]</a></td>
+                <td><strong>AWS Private Pricing Agreement (PPA):</strong> Custom multi-year per-GB and per-request rate tables negotiated with AWS account teams (typically starting at 10-100+ TB/mo commitments) and aligned with AWS Enterprise Discount Program (EDP) spend retirement. <a class="cite" href="#ref-aws-cf-price">[AWS-CF]</a></td>
                 <td><strong>Cloudflare Enterprise Agreement:</strong> Custom annual or multi-year pooled bandwidth/request commitments, negotiated module bundles (Bot Management, Argo, Cache Reserve, Logpush, Workers, R2), and negotiated renewal price caps. <a class="cite" href="#ref-cf-plans">[CF-PLANS]</a></td>
               </tr>
               <tr>
@@ -905,8 +904,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Apples-to-Apples Architecture Stack Parity Map</div>
-            <div class="card-sub">Amazon CloudFront is a CDN delivery service. Achieving functional parity with Cloudflare Enterprise requires assembling multiple discrete AWS services listed below.</div>
+            <div class="card-title">Component Stack Mapping: AWS CloudFront vs. Cloudflare</div>
+            <div class="card-sub">Amazon CloudFront covers CDN delivery only. Matching Cloudflare's integrated platform requires pairing CloudFront with the AWS services listed below.</div>
           </div>
         </div>
         <div class="table-wrap">
@@ -931,7 +930,7 @@
               <tr>
                 <td><strong>Origin Offload / Multi-Tier Cache</strong></td>
                 <td>Regional Edge Caches (included) + <strong>CloudFront Origin Shield</strong> <a class="cite" href="#ref-aws-cf-price">[AWS-CF]</a></td>
-                <td>Origin Shield adds $0.0075–$0.010 per 10,000 requests routed through the shield layer.</td>
+                <td>Origin Shield adds $0.0075-$0.010 per 10,000 requests routed through the shield layer.</td>
                 <td>Smart Tiered Caching + <strong>Cache Reserve</strong> <a class="cite" href="#ref-cf-cr">[CF-CR]</a></td>
                 <td>Tiered Caching included; Cache Reserve metered at $0.015/GB-mo + ops (R2-backed, $0 egress).</td>
               </tr>
@@ -947,12 +946,12 @@
                 <td><strong>AWS WAF</strong> (Web ACL + Managed/Custom Rules + Rate Rules) <a class="cite" href="#ref-aws-waf">[AWS-WAF]</a></td>
                 <td>$5/Web ACL + $1/rule + $0.60/M reqs (base WAF fees included in Shield Advanced up to 1,500 WCU &amp; 50B reqs/mo).</td>
                 <td>Cloudflare WAF &amp; Managed Rulesets <a class="cite" href="#ref-cf-plans">[CF-PLANS]</a></td>
-                <td>Bundled in platform (OWASP, Cloudflare Managed, Custom Rules, Rate Limiting — up to 1,000 custom rules on Enterprise).</td>
+                <td>Bundled in platform (OWASP, Cloudflare Managed, Custom Rules, Rate Limiting, up to 1,000 custom rules on Enterprise).</td>
               </tr>
               <tr>
                 <td><strong>L3/L4 &amp; L7 DDoS Protection + SRT</strong></td>
                 <td><strong>AWS Shield Standard</strong> ($0) + <strong>AWS Shield Advanced</strong> <a class="cite" href="#ref-aws-shield">[AWS-SHD]</a></td>
-                <td>Shield Advanced: $3,000/mo per org (1-yr commit) + CloudFront DTO usage ($0.025→$0.015/GB); adds 24/7 Shield Response Team (SRT) &amp; DDoS cost protection.</td>
+                <td>Shield Advanced: $3,000/mo per org (1-yr commit) + CloudFront DTO usage ($0.025 to $0.010/GB); adds 24/7 Shield Response Team (SRT) &amp; DDoS cost protection.</td>
                 <td>Cloudflare Autonomous DDoS Protection <a class="cite" href="#ref-cf-ddos">[CF-DDOS]</a></td>
                 <td>Unmetered L3/L4/L7 mitigation across 500+ Tbps Anycast capacity included across plans; 24/7 emergency phone on Enterprise.</td>
               </tr>
@@ -994,7 +993,7 @@
               <tr>
                 <td><strong>Enterprise Support &amp; Escalation</strong></td>
                 <td><strong>AWS Enterprise Support</strong> (Org-wide) <a class="cite" href="#ref-aws-sup">[AWS-SUP]</a></td>
-                <td>Separate org-wide AWS support contract ($15,000/mo min or 10%→3% of total AWS bill); 15-min business-critical SLA &amp; dedicated TAM.</td>
+                <td>Separate org-wide AWS support contract ($15,000/mo min or 10% down to 3% of total AWS bill); 15-min business-critical SLA &amp; dedicated TAM.</td>
                 <td>Cloudflare Enterprise Priority Support <a class="cite" href="#ref-cf-sla">[CF-SLA]</a></td>
                 <td>Bundled in Enterprise contract: 24/7/365 phone/chat/email escalation, dedicated CSM &amp; Solutions Engineer.</td>
               </tr>
@@ -1090,7 +1089,7 @@
               <tr>
                 <td><strong>Origin-to-CDN Data Transfer (AWS Origins)</strong></td>
                 <td><strong>$0.00 / GB</strong> from Amazon S3, EC2, ALB, NLB, API Gateway, and AWS Elemental MediaPackage. <a class="cite" href="#ref-aws-cf-price">[AWS-CF]</a></td>
-                <td>Standard published AWS Data Transfer Out to Internet ($0.090→$0.050/GB) applies for cache misses fetched from AWS origins. Bandwidth Alliance ($0 or discounted egress) applies to participating cloud partners (e.g., GCP, Azure, Oracle, IBM, Backblaze — AWS is not a Bandwidth Alliance member). <a class="cite" href="#ref-aws-ec2">[AWS-DTO]</a> <a class="cite" href="#ref-cf-bwa">[CF-BWA]</a></td>
+                <td>Standard published AWS Data Transfer Out to Internet ($0.090 to $0.050/GB) applies for cache misses fetched from AWS origins. Bandwidth Alliance ($0 or discounted egress) applies to participating cloud partners (GCP, Azure, Oracle, IBM, Backblaze; AWS is not a Bandwidth Alliance member). <a class="cite" href="#ref-aws-ec2">[AWS-DTO]</a> <a class="cite" href="#ref-cf-bwa">[CF-BWA]</a></td>
               </tr>
               <tr>
                 <td><strong>Mainland China Delivery</strong></td>
@@ -1125,12 +1124,12 @@
               <tr>
                 <td><strong>Published Uptime SLA &amp; Credits</strong></td>
                 <td><strong>99.9%</strong> Monthly Uptime Percentage SLA on CloudFront distributions (10% credit if &lt;99.9%, 25% if &lt;99.0%, 100% if &lt;95.0%). Route 53 carries a separate 100% DNS SLA. <a class="cite" href="#ref-aws-sla">[AWS-SLA]</a></td>
-                <td><strong>100%</strong> Uptime SLA on Enterprise core proxy/CDN/DNS/WAF backed by 10x–25x service credit ratios (Workers Runtime: 99.99% SLA; R2/Queues: 99.9% SLA). <a class="cite" href="#ref-cf-sla">[CF-SLA]</a></td>
+                <td><strong>100%</strong> Uptime SLA on Enterprise core proxy/CDN/DNS/WAF backed by 10x to 25x service credit ratios (Workers Runtime: 99.99% SLA; R2/Queues: 99.9% SLA). <a class="cite" href="#ref-cf-sla">[CF-SLA]</a></td>
               </tr>
               <tr>
                 <td><strong>Configuration Deployment &amp; Rollout</strong></td>
-                <td>Distribution changes typically propagate globally in 1–5 minutes. Native <strong>Continuous Deployment</strong> staging distributions support weighted/header-based canary testing before promoting to production. <a class="cite" href="#ref-aws-cf-feat">[AWS-FEAT]</a></td>
-                <td>WAF rules, routing, and edge configuration changes propagate globally in ~5–30 seconds. Terraform provider and versioned Workers deployments support CI/CD staging workflows. <a class="cite" href="#ref-cf-net">[CF-NET]</a></td>
+                <td>Distribution changes typically propagate globally in 1-5 minutes. Native <strong>Continuous Deployment</strong> staging distributions support weighted/header-based canary testing before promoting to production. <a class="cite" href="#ref-aws-cf-feat">[AWS-FEAT]</a></td>
+                <td>WAF rules, routing, and edge configuration changes propagate globally in ~5-30 seconds. Terraform provider and versioned Workers deployments support CI/CD staging workflows. <a class="cite" href="#ref-cf-net">[CF-NET]</a></td>
               </tr>
               <tr>
                 <td><strong>Identity, Access &amp; Audit Governance</strong></td>
@@ -1228,7 +1227,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">Official Documentation, Pricing Rate Cards &amp; Compliance References</div>
-            <div class="card-sub">Primary vendor documentation cited throughout this factual report. Verify regional pricing and contract addenda directly with vendor account teams prior to final procurement.</div>
+            <div class="card-sub">Primary AWS and Cloudflare documentation referenced in this report. Confirm regional pricing and contract terms directly with vendor account teams before procurement.</div>
           </div>
         </div>
         <div class="ref-list" id="refListContainer"></div>
@@ -1269,7 +1268,7 @@
     { id: 'ref-cf-tunnel', code: '[CF-TUN]', title: 'Cloudflare Tunnel & Authenticated Origin Pulls (mTLS)', url: 'https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/' },
     { id: 'ref-cf-logpush', code: '[CF-LOG]', title: 'Cloudflare Logpush Official Documentation & SIEM Destinations', url: 'https://developers.cloudflare.com/logs/about/' },
     { id: 'ref-cf-bwa', code: '[CF-BWA]', title: 'Cloudflare Bandwidth Alliance (Partner Egress Fee Reductions)', url: 'https://www.cloudflare.com/bandwidth-alliance/' },
-    { id: 'ref-cf-comp', code: '[CF-CMP]', title: 'Cloudflare Trust Hub — Compliance Certifications (PCI-DSS v4.0, SOC 2, ISO, HIPAA, FedRAMP, GDPR)', url: 'https://www.cloudflare.com/trust-hub/compliance-resources/' },
+    { id: 'ref-cf-comp', code: '[CF-CMP]', title: 'Cloudflare Trust Hub: Compliance Certifications (PCI-DSS v4.0, SOC 2, ISO, HIPAA, FedRAMP, GDPR)', url: 'https://www.cloudflare.com/trust-hub/compliance-resources/' },
     { id: 'ref-cf-china', code: '[CF-CN]', title: 'Cloudflare China Network (JD Cloud Partnership & ICP Licensing)', url: 'https://developers.cloudflare.com/china-network/' }
   ];
 
@@ -1409,8 +1408,8 @@
     const cfDtoPriv = cfDtoPub * (1 - inp.awsPrivDisc);
     awsItems.push({
       cat: 'delivery',
-      name: 'Amazon CloudFront — Data Transfer Out (DTO)',
-      basis: `Published tiered DTO ($0.085→$0.020/GB US/EU; ~1.34× non-US/EU; 1 TB free tier). Private slider: -${Math.round(inp.awsPrivDisc*100)}%.`,
+      name: 'Amazon CloudFront: Data Transfer Out (DTO)',
+      basis: `Published tiered DTO ($0.085 to $0.020/GB US/EU; ~1.34x non-US/EU; 1 TB free tier). Private slider: -${Math.round(inp.awsPrivDisc*100)}%.`,
       cite: 'ref-aws-cf-price', citeLabel: '[AWS-CF]',
       pub: Math.round(cfDtoPub), priv: Math.round(cfDtoPriv)
     });
@@ -1422,8 +1421,8 @@
     const cfReqsPriv = cfReqsPub * (1 - inp.awsPrivDisc);
     awsItems.push({
       cat: 'delivery',
-      name: 'Amazon CloudFront — HTTPS Requests',
-      basis: `Published $0.0100/10K (US/EU) & $0.0120–$0.0220/10K (APAC/SA); 10M free tier.`,
+      name: 'Amazon CloudFront: HTTPS Requests',
+      basis: `Published $0.0100/10K (US/EU) & $0.0120-$0.0220/10K (APAC/SA); 10M free tier.`,
       cite: 'ref-aws-cf-price', citeLabel: '[AWS-CF]',
       pub: Math.round(cfReqsPub), priv: Math.round(cfReqsPriv)
     });
@@ -1445,7 +1444,7 @@
     awsItems.push({
       cat: 'delivery',
       name: 'CloudFront Origin Shield' + (inp.originShield ? '' : ' (Disabled)'),
-      basis: inp.originShield ? `Published $0.0075–$0.0100 per 10K origin-shield requests (estimated at 50% of cache misses after Regional Edge Caches).` : 'Disabled in Section 2.',
+      basis: inp.originShield ? `Published $0.0075-$0.0100 per 10K origin-shield requests (estimated at 50% of cache misses after Regional Edge Caches).` : 'Disabled in Section 2.',
       cite: 'ref-aws-cf-price', citeLabel: '[AWS-CF]',
       pub: Math.round(osPub), priv: Math.round(osPriv)
     });
@@ -1458,8 +1457,8 @@
     const shdPriv = shdSubPub + shdDtoPub * (1 - inp.awsPrivDisc * 0.5);
     awsItems.push({
       cat: 'security',
-      name: 'AWS Shield Advanced (L3/L4/L7 DDoS + 24/7 SRT)' + (inp.shieldAdv ? '' : ' (Disabled — Shield Standard $0)'),
-      basis: inp.shieldAdv ? `Published $3,000/mo org fee (1-yr commit) + tiered CloudFront DTO ($0.025→$0.010/GB). Includes base AWS WAF up to 1,500 WCUs & 50B reqs/mo.` : 'Using AWS Shield Standard ($0.00/mo L3/L4 only; no 24/7 SRT or DDoS cost protection).',
+      name: 'AWS Shield Advanced (L3/L4/L7 DDoS + 24/7 SRT)' + (inp.shieldAdv ? '' : ' (Disabled, Shield Standard $0)'),
+      basis: inp.shieldAdv ? `Published $3,000/mo org fee (1-yr commit) + tiered CloudFront DTO ($0.025 to $0.010/GB). Includes base AWS WAF up to 1,500 WCUs & 50B reqs/mo.` : 'Using AWS Shield Standard ($0.00/mo L3/L4 only; no 24/7 SRT or DDoS cost protection).',
       cite: 'ref-aws-shield', citeLabel: '[AWS-SHD]',
       pub: Math.round(shdPub), priv: Math.round(shdPriv)
     });
@@ -1483,7 +1482,7 @@
     const wafBasePriv = wafBasePub * (1 - inp.awsPrivDisc * 0.35);
     awsItems.push({
       cat: 'security',
-      name: 'AWS WAF — Base Web ACL, Rules & Request Inspection',
+      name: 'AWS WAF: Base Web ACL, Rules & Request Inspection',
       basis: wafBaseNote,
       cite: 'ref-aws-waf', citeLabel: '[AWS-WAF]',
       pub: Math.round(wafBasePub), priv: Math.round(wafBasePriv)
@@ -1509,7 +1508,7 @@
     awsItems.push({
       cat: 'security',
       name: 'AWS WAF Bot Control (Billed Separately from Shield Adv)',
-      basis: botParts.length ? (botParts.join(' + ') + (ssbCredit > 0 ? ` · SSB 10% WAF credit applied (-${fmtMoney(ssbCredit)}/mo).` : '.')) : 'Disabled in Section 2.',
+      basis: botParts.length ? (botParts.join(' + ') + (ssbCredit > 0 ? ` (SSB 10% WAF credit applied: -${fmtMoney(ssbCredit)}/mo).` : '.')) : 'Disabled in Section 2.',
       cite: 'ref-aws-waf', citeLabel: '[AWS-WAF]',
       pub: Math.round(botPub), priv: Math.round(botPriv)
     });
@@ -1530,7 +1529,7 @@
     awsItems.push({
       cat: 'addons',
       name: 'Route 53 DNS, Edge Compute & Real-Time Logs',
-      basis: `Route 53 ($0.50/zone + $0.40→$0.20/M queries) + CF Functions ($0.10/M) / Lambda@Edge ($0.60/M) + Real-Time Logs ($0.01/M lines). ACM TLS certs = $0.00.`,
+      basis: `Route 53 ($0.50/zone + $0.40 to $0.20/M queries) + CF Functions ($0.10/M) / Lambda@Edge ($0.60/M) + Real-Time Logs ($0.01/M lines). ACM TLS certs = $0.00.`,
       cite: 'ref-aws-r53', citeLabel: '[AWS-R53]',
       pub: Math.round(auxPub), priv: Math.round(auxPriv)
     });
@@ -1541,7 +1540,7 @@
     // ==================== CLOUDFLARE PUBLISHED + USER QUOTE STACK ====================
     const cfItems = [];
 
-    // 1. Cloudflare Enterprise Base Quote (User Entered — Custom Contract)
+    // 1. Cloudflare Enterprise Base Quote (User Entered, Custom Contract)
     const cfQuotePub = inp.cfQuote;
     const cfQuotePriv = inp.cfQuote * (1 - inp.cfPrivDisc);
     cfItems.push({
@@ -1549,7 +1548,7 @@
       name: 'Cloudflare Enterprise Contract (CDN, DNS, WAF, Unmetered DDoS, SSL, 24/7 Support)',
       basis: inp.cfQuote > 0
         ? `User-entered Enterprise quote ($${Math.round(inp.cfQuote).toLocaleString()}/mo). Private slider: -${Math.round(inp.cfPrivDisc*100)}%. (No public list rate card for Enterprise.)`
-        : `Custom contract — Cloudflare does not publish public Enterprise rates (self-serve Business ref: $200/mo/domain). Enter your RFP quote in Section 3.`,
+        : `Custom contract: Cloudflare does not publish public Enterprise rates (self-serve Business ref: $200/mo/domain). Enter your RFP quote in Section 3.`,
       cite: 'ref-cf-plans', citeLabel: '[CF-PLANS]',
       pub: Math.round(cfQuotePub), priv: Math.round(cfQuotePriv)
     });
@@ -1565,7 +1564,7 @@
       cat: 'egress',
       name: 'AWS Origin-Fetch Data Transfer Out to Internet (Billed by AWS)',
       basis: awsOriginShare > 0
-        ? `Published AWS S3/EC2 Internet Egress ($0.090→$0.050/GB) on ${Math.round(awsMissGb/1024)} TB/mo of AWS origin pulls (${Math.round(awsOriginShare*100)}% AWS origin${inp.cfCacheReserve && chr >= 0.70 ? ', reduced via Cache Reserve' : ''}).`
+        ? `Published AWS S3/EC2 Internet Egress ($0.090 to $0.050/GB) on ${Math.round(awsMissGb/1024)} TB/mo of AWS origin pulls (${Math.round(awsOriginShare*100)}% AWS origin${inp.cfCacheReserve && chr >= 0.70 ? ', reduced via Cache Reserve' : ''}).`
         : `$0.00 AWS egress (non-AWS / Bandwidth Alliance origin selected).`,
       cite: 'ref-aws-ec2', citeLabel: '[AWS-DTO]',
       pub: Math.round(cfAwsEgressPub), priv: Math.round(cfAwsEgressPriv)
@@ -1597,7 +1596,7 @@
     const wrkPriv = wrkPub * (1 - inp.cfPrivDisc);
     cfItems.push({
       cat: 'addons',
-      name: 'Cloudflare Workers (Public Paid Rate — 25% Req Invocation)',
+      name: 'Cloudflare Workers (Public Paid Rate, 25% Req Invocation)',
       basis: inp.cfWorkers
         ? `Published Paid rate: $5/mo (10M included) + $0.30/1M additional requests (+ $0.02/M CPU-ms; $0 egress).`
         : 'Disabled or bundled inside Enterprise quote.',
@@ -1694,7 +1693,7 @@
         const val = catObj[c.key] || 0;
         const segW = (val / maxVal) * barW;
         if (segW > 0.5) {
-          out += `<rect x="${x.toFixed(1)}" y="${y}" width="${segW.toFixed(1)}" height="${barH}" fill="${c.color}" stroke="#fff" stroke-width="1" rx="2"><title>${label} — ${c.label}: ${fmtMoney(val)}/mo</title></rect>`;
+          out += `<rect x="${x.toFixed(1)}" y="${y}" width="${segW.toFixed(1)}" height="${barH}" fill="${c.color}" stroke="#fff" stroke-width="1" rx="2"><title>${label} - ${c.label}: ${fmtMoney(val)}/mo</title></rect>`;
           if (segW > 42) {
             out += `<text x="${(x + segW/2).toFixed(1)}" y="${y + 20}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${fmtMoney(val)}</text>`;
           }
@@ -1760,7 +1759,7 @@
     $('chrCurveContainer').innerHTML = svg;
     $('chrMarkerText').textContent = Math.round(inp.chr * 100) + '%';
 
-    $('egressFactCallout').innerHTML = `<strong>Factual Origin-Fetch Data Point:</strong> At <strong>${Math.round(inp.chr*100)}% CHR</strong>, cache misses equal <strong>${Math.round(curM.originMissTb)} TB/month</strong>. AWS publishes <strong>$0.00/GB</strong> for AWS-origin-to-CloudFront data transfer, whereas AWS publishes <strong>$0.090→$0.050/GB</strong> for S3/EC2 Data Transfer Out to the public Internet (estimated at <strong>${fmtMoney(curM.cf.egressPub)}/mo</strong> public list for your selected AWS origin share).${inp.cfQuote === 0 ? ' <em>Note: Cloudflare curve currently reflects $0 Enterprise base quote until you enter your vendor RFP quote in Section 3.</em>' : ''}`;
+    $('egressFactCallout').innerHTML = `<strong>Origin-Fetch Egress Note:</strong> At <strong>${Math.round(inp.chr*100)}% CHR</strong>, cache misses total <strong>${Math.round(curM.originMissTb)} TB/month</strong>. AWS charges <strong>$0.00/GB</strong> for AWS-origin-to-CloudFront transfer, while AWS S3/EC2 Data Transfer Out to the public Internet is <strong>$0.090 to $0.050/GB</strong> (<strong>${fmtMoney(curM.cf.egressPub)}/mo</strong> list for your selected AWS origin share).${inp.cfQuote === 0 ? ' <em>The Cloudflare line reflects $0 for the Enterprise base contract until you enter a quote in Section 3.</em>' : ''}`;
   }
 
   function renderPricingTables(inp, m) {
@@ -1774,12 +1773,12 @@
     `).join('');
     awsHtml += `
       <tr class="total-row">
-        <td colspan="2">AWS Full Component Stack — Monthly Total (Blended CloudFront DTO: $${m.aws.blendedDtoPerGb.toFixed(4)}/GB)</td>
+        <td colspan="2">AWS Full Component Stack: Monthly Total (Blended CloudFront DTO: $${m.aws.blendedDtoPerGb.toFixed(4)}/GB)</td>
         <td class="num">${fmtMoney(m.aws.pubMonthly)}</td>
         <td class="num" style="color:var(--aws-dark);">${fmtMoney(m.aws.privMonthly)}</td>
       </tr>
       <tr class="total-row" style="background:#e2e8f0;">
-        <td colspan="2">AWS Full Component Stack — 3-Year Total (36 Months) · Private Pricing Delta: ${fmtMoney(m.aws.savings3Yr)}</td>
+        <td colspan="2">AWS Full Component Stack: 3-Year Total (36 Months) | Private Pricing Delta: ${fmtMoney(m.aws.savings3Yr)}</td>
         <td class="num">${fmtMoney(m.aws.pub3Yr)}</td>
         <td class="num" style="color:var(--aws-dark);">${fmtMoney(m.aws.priv3Yr)}</td>
       </tr>
@@ -1796,12 +1795,12 @@
     `).join('');
     cfHtml += `
       <tr class="total-row">
-        <td colspan="2">Cloudflare Stack + AWS Origin Egress — Monthly Total ${inp.cfQuote === 0 ? '(Excludes Unquoted Cloudflare Enterprise Base)' : '(Includes User-Entered Enterprise Quote)'}</td>
+        <td colspan="2">Cloudflare Stack + AWS Origin Egress: Monthly Total ${inp.cfQuote === 0 ? '(Excludes Unquoted Cloudflare Enterprise Base)' : '(Includes User-Entered Enterprise Quote)'}</td>
         <td class="num">${fmtMoney(m.cf.pubMonthly)}</td>
         <td class="num" style="color:var(--cf-dark);">${fmtMoney(m.cf.privMonthly)}</td>
       </tr>
       <tr class="total-row" style="background:#e2e8f0;">
-        <td colspan="2">Cloudflare Stack + AWS Origin Egress — 3-Year Total (36 Months) · Private Pricing Delta: ${fmtMoney(m.cf.savings3Yr)}</td>
+        <td colspan="2">Cloudflare Stack + AWS Origin Egress: 3-Year Total (36 Months) | Private Pricing Delta: ${fmtMoney(m.cf.savings3Yr)}</td>
         <td class="num">${fmtMoney(m.cf.pub3Yr)}</td>
         <td class="num" style="color:var(--cf-dark);">${fmtMoney(m.cf.priv3Yr)}</td>
       </tr>
@@ -1862,26 +1861,26 @@
     // Top Summary Strip
     const anyPriv = inp.awsPrivDisc > 0 || inp.cfPrivDisc > 0 || inp.awsSsbWaf;
     $('pricingModeBadge').textContent = anyPriv
-      ? `Pricing Mode: Public List + Private Sliders (AWS -${Math.round(inp.awsPrivDisc*100)}% · CF -${Math.round(inp.cfPrivDisc*100)}%)`
-      : 'Pricing Mode: Public Published List Rates (0% Private Discount)';
+      ? `Pricing Mode: Public List + Private Sliders (AWS -${Math.round(inp.awsPrivDisc*100)}%, CF -${Math.round(inp.cfPrivDisc*100)}%)`
+      : 'Pricing Mode: Public List Rates (0% Private Discount)';
 
     $('kpiAwsPublicMo').textContent = fmtMoney(m.aws.pubMonthly);
     $('kpiAwsPublic3Yr').textContent = `${fmtMoney(m.aws.pub3Yr)} (3-Yr Public List)`;
     $('kpiAwsPrivMo').textContent = fmtMoney(m.aws.privMonthly);
-    $('kpiAwsPrivMeta').textContent = `${fmtMoney(m.aws.priv3Yr)} (3-Yr) · -${Math.round(inp.awsPrivDisc*100)}% slider`;
+    $('kpiAwsPrivMeta').textContent = `${fmtMoney(m.aws.priv3Yr)} (3-Yr, -${Math.round(inp.awsPrivDisc*100)}% slider)`;
 
     $('kpiCfPublicMo').textContent = fmtMoney(m.cf.pubMonthly);
     $('kpiCfPublicMeta').textContent = inp.cfQuote > 0
       ? `${fmtMoney(m.cf.pub3Yr)} (3-Yr incl. $${Math.round(inp.cfQuote).toLocaleString()}/mo quote)`
       : `AWS egress + public add-ons ($0 Ent. quote entered)`;
     $('kpiCfPrivMo').textContent = fmtMoney(m.cf.privMonthly);
-    $('kpiCfPrivMeta').textContent = `${fmtMoney(m.cf.priv3Yr)} (3-Yr) · -${Math.round(inp.cfPrivDisc*100)}% slider`;
+    $('kpiCfPrivMeta').textContent = `${fmtMoney(m.cf.priv3Yr)} (3-Yr, -${Math.round(inp.cfPrivDisc*100)}% slider)`;
 
-    // Persona Data Cards (Strictly Factual Bullet Points)
+    // Persona Data Cards
     $('personaCfoList').innerHTML = `
-      <li><strong>AWS Public vs. Private:</strong> ${fmtMoney(m.aws.pubMonthly)}/mo list → ${fmtMoney(m.aws.privMonthly)}/mo at -${Math.round(inp.awsPrivDisc*100)}% (${fmtMoney(m.aws.savings3Yr)} 3-yr delta).</li>
+      <li><strong>AWS Public vs. Private:</strong> ${fmtMoney(m.aws.pubMonthly)}/mo list vs. ${fmtMoney(m.aws.privMonthly)}/mo at -${Math.round(inp.awsPrivDisc*100)}% (${fmtMoney(m.aws.savings3Yr)} 3-yr delta).</li>
       <li><strong>AWS Origin Egress:</strong> $0.00/GB to CloudFront vs. ${fmtMoney(m.cf.egressPub)}/mo published AWS Internet egress for external CDN pulls (${Math.round(m.awsMissTb)} TB/mo).</li>
-      <li><strong>Contract Structure:</strong> AWS bills per-service usage (or PPA/EDP); Cloudflare Enterprise requires a custom annual/multi-year order form.</li>
+      <li><strong>Contract Structure:</strong> AWS bills per-service usage (or PPA/EDP); Cloudflare Enterprise requires a custom annual or multi-year order form.</li>
     `;
     $('personaCtoList').innerHTML = `
       <li><strong>Network Footprint:</strong> CloudFront 750+ PoPs &amp; 1,140+ ISP caches (GeoDNS + AWS backbone) vs. Cloudflare 330+ cities (100% Anycast).</li>
@@ -1890,7 +1889,7 @@
     `;
     $('personaCioList').innerHTML = `
       <li><strong>Published Uptime SLA:</strong> AWS CloudFront 99.9% SLA (Route 53 100%) vs. Cloudflare Enterprise 100% SLA (Workers 99.99%, R2 99.9%).</li>
-      <li><strong>Change Propagation:</strong> CloudFront 1–5 min (with staging canary distributions) vs. Cloudflare ~5–30 sec global propagation.</li>
+      <li><strong>Change Propagation:</strong> CloudFront 1-5 min (with staging canary distributions) vs. Cloudflare ~5-30 sec global propagation.</li>
       <li><strong>Governance &amp; Support:</strong> AWS IAM/SCP/CloudTrail + AWS Enterprise Support vs. Cloudflare RBAC/SSO + bundled 24/7 Enterprise CSM/SE.</li>
     `;
     $('personaCisoList').innerHTML = `
@@ -1904,7 +1903,7 @@
     $('pCardCio').classList.toggle('highlighted', currentLens === 'cio');
     $('pCardCiso').classList.toggle('highlighted', currentLens === 'ciso');
 
-    $('printMetaLine').textContent = `Workload: ${inp.peakUsers.toFixed(1)}M users/hr · ${fmtNum(m.monthlyReqs, 2)} reqs/mo · ${Math.round(m.monthlyTb)} TB/mo · ${Math.round(inp.chr*100)}% CHR · AWS Slider: -${Math.round(inp.awsPrivDisc*100)}% · CF Slider: -${Math.round(inp.cfPrivDisc*100)}% · ${new Date().toLocaleDateString()}`;
+    $('printMetaLine').textContent = `Workload: ${inp.peakUsers.toFixed(1)}M users/hr | ${fmtNum(m.monthlyReqs, 2)} reqs/mo | ${Math.round(m.monthlyTb)} TB/mo | ${Math.round(inp.chr*100)}% CHR | AWS Slider: -${Math.round(inp.awsPrivDisc*100)}% | CF Slider: -${Math.round(inp.cfPrivDisc*100)}% | ${new Date().toLocaleDateString()}`;
 
     renderCostBarChart(m, inp);
     renderChrCurve(inp);
@@ -1915,25 +1914,25 @@
   function generateFactSheetMarkdown() {
     const { inp, m } = lastData;
     return [
-      `# Enterprise CDN Factual Comparison: AWS CloudFront Stack vs. Cloudflare`,
-      `*Objective public rate card & optional private-pricing comparison. No vendor recommendation is asserted.*`,
+      `# AWS CloudFront Stack vs. Cloudflare: Pricing & Technical Comparison`,
+      `Public rate card and optional private-pricing model.`,
       ``,
       `## Workload Parameters`,
-      `- **Peak Scale:** ${inp.peakUsers.toFixed(1)}M users/hr (${fmtNum(m.peakRps, 1)} peak RPS)`,
-      `- **Monthly Volume:** ${fmtNum(m.monthlyReqs, 2)} requests · ${Math.round(m.monthlyTb)} TB edge DTO · ${Math.round(inp.chr*100)}% CHR (${Math.round(m.originMissTb)} TB origin fetch)`,
+      `- Peak Scale: ${inp.peakUsers.toFixed(1)}M users/hr (${fmtNum(m.peakRps, 1)} peak RPS)`,
+      `- Monthly Volume: ${fmtNum(m.monthlyReqs, 2)} requests, ${Math.round(m.monthlyTb)} TB edge DTO, ${Math.round(inp.chr*100)}% CHR (${Math.round(m.originMissTb)} TB origin fetch)`,
       ``,
       `## Monthly & 3-Year Cost Summary`,
-      `- **AWS Full Component Stack (Public List):** ${fmtMoney(m.aws.pubMonthly)}/mo | ${fmtMoney(m.aws.pub3Yr)} (3-Yr)`,
-      `- **AWS Full Component Stack (Private -${Math.round(inp.awsPrivDisc*100)}%):** ${fmtMoney(m.aws.privMonthly)}/mo | ${fmtMoney(m.aws.priv3Yr)} (3-Yr)`,
-      `- **Cloudflare Stack + AWS Origin Egress (Base, Quote $${Math.round(inp.cfQuote).toLocaleString()}/mo):** ${fmtMoney(m.cf.pubMonthly)}/mo | ${fmtMoney(m.cf.pub3Yr)} (3-Yr)`,
-      `- **Cloudflare Stack + AWS Origin Egress (Private -${Math.round(inp.cfPrivDisc*100)}%):** ${fmtMoney(m.cf.privMonthly)}/mo | ${fmtMoney(m.cf.priv3Yr)} (3-Yr)`,
-      `- **Published AWS Origin Internet Egress (External CDN):** ${fmtMoney(m.cf.egressPub)}/mo (${Math.round(m.awsMissTb)} TB/mo from AWS origin)`,
+      `- AWS Full Component Stack (Public List): ${fmtMoney(m.aws.pubMonthly)}/mo | ${fmtMoney(m.aws.pub3Yr)} (3-Yr)`,
+      `- AWS Full Component Stack (Private -${Math.round(inp.awsPrivDisc*100)}%): ${fmtMoney(m.aws.privMonthly)}/mo | ${fmtMoney(m.aws.priv3Yr)} (3-Yr)`,
+      `- Cloudflare Stack + AWS Origin Egress (Base, Quote $${Math.round(inp.cfQuote).toLocaleString()}/mo): ${fmtMoney(m.cf.pubMonthly)}/mo | ${fmtMoney(m.cf.pub3Yr)} (3-Yr)`,
+      `- Cloudflare Stack + AWS Origin Egress (Private -${Math.round(inp.cfPrivDisc*100)}%): ${fmtMoney(m.cf.privMonthly)}/mo | ${fmtMoney(m.cf.priv3Yr)} (3-Yr)`,
+      `- Published AWS Origin Internet Egress (External CDN): ${fmtMoney(m.cf.egressPub)}/mo (${Math.round(m.awsMissTb)} TB/mo from AWS origin)`,
       ``,
-      `## Key Technical & Contractual Facts`,
-      `- **PoPs / Routing:** AWS CloudFront 750+ PoPs + 1,140+ ISP caches (GeoDNS) vs. Cloudflare 330+ cities (100% Anycast)`,
-      `- **Published SLA:** AWS CloudFront 99.9% (Route 53 100%) vs. Cloudflare Enterprise 100% (Workers 99.99%, R2 99.9%)`,
-      `- **DDoS:** AWS Shield Advanced ($3,000/mo + DTO + 24/7 SRT + included base WAF up to 1,500 WCU / 50B reqs) vs. Cloudflare 500+ Tbps unmetered Anycast`,
-      `- **Compliance:** Both PCI-DSS v4.0, SOC 2 Type II, ISO 27001, HIPAA BAA; AWS FedRAMP High vs. Cloudflare FedRAMP Moderate`
+      `## Technical & Contractual Data`,
+      `- PoPs / Routing: AWS CloudFront 750+ PoPs + 1,140+ ISP caches (GeoDNS) vs. Cloudflare 330+ cities (100% Anycast)`,
+      `- Published SLA: AWS CloudFront 99.9% (Route 53 100%) vs. Cloudflare Enterprise 100% (Workers 99.99%, R2 99.9%)`,
+      `- DDoS: AWS Shield Advanced ($3,000/mo + DTO + 24/7 SRT + included base WAF up to 1,500 WCU / 50B reqs) vs. Cloudflare 500+ Tbps unmetered Anycast`,
+      `- Compliance: Both PCI-DSS v4.0, SOC 2 Type II, ISO 27001, HIPAA BAA; AWS FedRAMP High vs. Cloudflare FedRAMP Moderate`
     ].join('\n');
   }
 
