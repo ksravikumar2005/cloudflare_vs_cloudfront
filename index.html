@@ -436,7 +436,8 @@
         <button class="lens-btn" data-lens="cio">CIO (Ops &amp; SLA)</button>
         <button class="lens-btn" data-lens="ciso">CISO (Security)</button>
       </div>
-      <button class="action-btn" id="btnCopySummary">Copy Fact Sheet</button>
+      <button class="action-btn" id="btnCopySummary">Copy Summary</button>
+      <button class="action-btn" id="btnExportCsv">Export CSV</button>
       <button class="action-btn" id="btnExportJson">Export JSON</button>
       <label class="action-btn" style="cursor:pointer;">
         Import JSON
@@ -579,6 +580,10 @@
           <div><strong>AWS WAF Bot Control: Targeted (Dynamic Paths)</strong><small>$10/mo + $10.00/M reqs on inspected dynamic/auth paths (15% of reqs modeled; $5/M from Feb 2027)</small></div>
         </label>
         <label class="check-item">
+          <input type="checkbox" id="chkFraudControl">
+          <div><strong>AWS WAF Fraud Control (ATP / ACFP)</strong><small>$10/mo + $1.00/1K auth attempts (10K free; 1% auth traffic modeled; $5/M premium reqs from Feb 2027)</small></div>
+        </label>
+        <label class="check-item">
           <input type="checkbox" id="chkRoute53" checked>
           <div><strong>Amazon Route 53 Authoritative DNS</strong><small>$0.50/zone + $0.40/M first 1B queries, $0.20/M thereafter</small></div>
         </label>
@@ -590,6 +595,19 @@
           <input type="checkbox" id="chkRtLogs" checked>
           <div><strong>CloudFront Real-Time Logs</strong><small>$0.01 per 1M log lines (excludes downstream Kinesis/SIEM storage)</small></div>
         </label>
+        <label class="check-item">
+          <input type="checkbox" id="chkAwsSupport">
+          <div><strong>Incremental AWS Support Allocation (For 24/7 SRT)</strong><small>24/7 Shield Response Team requires Business (10% to 3%) or Enterprise Support ($15K/mo org min). Leave unchecked if already covered org-wide.</small></div>
+        </label>
+      </div>
+
+      <div class="control-group" style="margin-top:10px;">
+        <div class="control-row"><label for="inWafEra">AWS WAF Rate Card Model</label></div>
+        <select id="inWafEra">
+          <option value="current" selected>Current Published WAF Rates (Pre-Feb 2027)</option>
+          <option value="feb2027">Simplified AWS WAF Rates (Eff. Feb 1, 2027)</option>
+        </select>
+        <div class="help-text">Feb 1, 2027 model bundles Common Bot Control into $0.60/M base and prices Targeted Bot / Fraud Control at $5.00/M premium reqs.</div>
       </div>
 
       <div class="control-group" style="margin-top:10px;">
@@ -598,6 +616,15 @@
           <span class="control-val" id="valWafRules">15 rules</span>
         </div>
         <input type="range" id="inWafRules" min="1" max="50" step="1" value="15">
+      </div>
+
+      <div class="control-group" style="margin-top:10px;">
+        <div class="control-row">
+          <label for="inInvPaths">CloudFront Invalidations (Paths / Mo)</label>
+          <span class="control-val" id="valInvPaths">5,000 paths</span>
+        </div>
+        <input type="range" id="inInvPaths" min="0" max="100000" step="1000" value="5000">
+        <div class="help-text">First 1,000 paths/mo free; $0.005/path thereafter. Cloudflare Instant Purge is $0.</div>
       </div>
     </div>
 
@@ -812,6 +839,7 @@
             </div>
           </div>
           <div class="callout" id="egressFactCallout" style="margin-top:10px;"></div>
+          <div class="callout" id="flatRateEligibilityCallout" style="margin-top:8px;"></div>
         </div>
       </div>
 
@@ -1100,6 +1128,63 @@
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Hard Technical Limits, Quotas &amp; Platform Capabilities</div>
+            <div class="card-sub">Published engineering limits relevant to high-throughput sites, large media payloads, APIs, and DNS migration</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Limit / Capability</th>
+                <th>AWS CloudFront Stack</th>
+                <th>Cloudflare Enterprise</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Max Object / Request Payload Size</strong></td>
+                <td>30 GB max file size for HTTP GET, POST, and PUT requests/objects. <a class="cite" href="#ref-aws-quotas">[AWS-QTA]</a></td>
+                <td>500 MB default upload limit on Enterprise, self-serve configurable up to 5 GB (higher limits via account team; larger requests return HTTP 413). <a class="cite" href="#ref-cf-limits">[CF-LIM]</a></td>
+              </tr>
+              <tr>
+                <td><strong>Origin Read / Response Timeout</strong></td>
+                <td>30s default (60s console max), adjustable up to 180 seconds via service quota increase. <a class="cite" href="#ref-aws-quotas">[AWS-QTA]</a></td>
+                <td>100s default (HTTP 524 on timeout), configurable up to 6,000 seconds on Enterprise via Cache Rules or API. <a class="cite" href="#ref-cf-limits">[CF-LIM]</a></td>
+              </tr>
+              <tr>
+                <td><strong>WAF Request Body Inspection Limit</strong></td>
+                <td>16 KB default on CloudFront; expandable up to 64 KB (additional inspection fee applies above 16 KB). <a class="cite" href="#ref-aws-waf">[AWS-WAF]</a></td>
+                <td>128 KB standard WAF payload inspection on Enterprise (configurable higher on Enterprise contracts). <a class="cite" href="#ref-cf-limits">[CF-LIM]</a></td>
+              </tr>
+              <tr>
+                <td><strong>Viewer-to-Origin Upload Transfer (POST/PUT)</strong></td>
+                <td>Metered separately as Data Transfer Out to Origin ($0.02/GB US/EU; up to $0.06/GB South America/APAC). <a class="cite" href="#ref-aws-cf-price">[AWS-CF]</a></td>
+                <td>Not billed as a separate upload surcharge on Enterprise clean-traffic bandwidth contracts. <a class="cite" href="#ref-cf-plans">[CF-PLANS]</a></td>
+              </tr>
+              <tr>
+                <td><strong>Post-Quantum Cryptography (PQC TLS)</strong></td>
+                <td>Supports NIST-standardized ML-KEM hybrid key exchange (X25519MLKEM768) on client-to-CloudFront TLS 1.3 connections. <a class="cite" href="#ref-aws-pqc">[AWS-PQC]</a></td>
+                <td>Supports X25519MLKEM768 hybrid post-quantum TLS 1.3 and HTTP/3 client-to-edge plus post-quantum origin/tunnel connections. <a class="cite" href="#ref-cf-pqc">[CF-PQC]</a></td>
+              </tr>
+              <tr>
+                <td><strong>DNS Onboarding &amp; Delegation</strong></td>
+                <td>Uses CNAME (subdomains) or Route 53 ALIAS (zone apex) with any existing external or AWS DNS provider. <a class="cite" href="#ref-aws-cf-feat">[AWS-FEAT]</a></td>
+                <td>Full setup delegates authoritative nameservers to Cloudflare; Enterprise also supports Partial (CNAME) setup and Secondary DNS without migrating corporate NS records. <a class="cite" href="#ref-cf-cname">[CF-CNM]</a></td>
+              </tr>
+              <tr>
+                <td><strong>Origin Failover &amp; Multi-Tenant SaaS</strong></td>
+                <td>CloudFront Origin Groups (primary/secondary HTTP failover) and CloudFront Multi-Tenant Distributions. <a class="cite" href="#ref-aws-cf-feat">[AWS-FEAT]</a></td>
+                <td>Cloudflare Load Balancing (active health checks, geo-steering) and Cloudflare for SaaS (Custom Hostnames with automated SSL). <a class="cite" href="#ref-cf-plans">[CF-PLANS]</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 4: CIO OPERATIONS & SLAs -->
@@ -1158,6 +1243,82 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Published Support Tiers &amp; Incident Response SLAs</div>
+            <div class="card-sub">Comparison of initial response targets and escalation channels across AWS and Cloudflare enterprise support</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Support Attribute</th>
+                <th>AWS Business Support <a class="cite" href="#ref-aws-sup">[AWS-SUP]</a></th>
+                <th>AWS Enterprise Support <a class="cite" href="#ref-aws-sup">[AWS-SUP]</a></th>
+                <th>Cloudflare Enterprise Support <a class="cite" href="#ref-cf-sup">[CF-SUP]</a></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pricing Structure</strong></td>
+                <td>Greater of $100/mo or 10% (first $10K), 7% ($10K-$80K), 5% ($80K-$250K), 3% (&gt;$250K) of total AWS bill.</td>
+                <td>Greater of $15,000/mo or 10% (first $150K), 7% ($150K-$500K), 5% ($500K-$1M), 3% (&gt;$1M) org-wide.</td>
+                <td>Included in Enterprise contract (enhanced TAM/SOC response tiers available as contract add-ons).</td>
+              </tr>
+              <tr>
+                <td><strong>Highest Severity Initial Response</strong></td>
+                <td>Urgent (Production system down): &lt; 1 hour (24/7 phone, chat, web).</td>
+                <td>Critical (Business-critical system down): &lt; 15 minutes (24/7 phone, chat, web).</td>
+                <td>P1 (Critical outage): &lt; 2 hours standard Enterprise; &lt; 30 min (or 15 min custom) with TAM/Enhanced SLA.</td>
+              </tr>
+              <tr>
+                <td><strong>DDoS Emergency Team Access</strong></td>
+                <td>Eligible for 24/7 AWS Shield Response Team (SRT) when paired with Shield Advanced.</td>
+                <td>Eligible for 24/7 AWS Shield Response Team (SRT) + proactive event support (IEM) with Shield Advanced.</td>
+                <td>24/7/365 emergency phone hotline + autonomous mitigation built into Enterprise contract.</td>
+              </tr>
+              <tr>
+                <td><strong>Named Account Technical Lead</strong></td>
+                <td>No dedicated TAM.</td>
+                <td>Designated Technical Account Manager (TAM) across all AWS services.</td>
+                <td>Dedicated Customer Success Manager (CSM) &amp; Solutions Engineer (SE).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Due-Diligence &amp; RFP Verification Checklist (By Persona)</div>
+            <div class="card-sub">Neutral questions for your leadership team to ask both AWS and Cloudflare account teams before contract signature</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="callout">
+            <strong>CFO / Procurement Questions</strong>
+            <ul style="padding-left:16px;margin-top:6px;">
+              <li>AWS: What custom per-GB and per-10K request PPA rates apply at our projected annual TB/PB commitment, and how do Shield Advanced DTO and WAF Bot Control discount under our EDP?</li>
+              <li>AWS: How will the Feb 1, 2027 simplified AWS WAF pricing ($0.60/M base, $5.00/M premium) affect our 3-year security budget?</li>
+              <li>Cloudflare: Does the order form explicitly define "Clean Traffic Only" so mitigated DDoS and bot traffic never count against bandwidth/request pools?</li>
+              <li>Cloudflare: What annual renewal escalator cap (e.g., 0% multi-year lock and Year-4 cap) and burst/95th-percentile overage buffer are included?</li>
+            </ul>
+          </div>
+          <div class="callout">
+            <strong>CTO / CIO / CISO Questions</strong>
+            <ul style="padding-left:16px;margin-top:6px;">
+              <li>Origin Egress &amp; Cache: What realistic Cache Hit Ratio (CHR) and Tiered Caching / Origin Shield offload can be validated in a 2-week shadow traffic PoC?</li>
+              <li>DNS &amp; Migration: If keeping authoritative DNS on Route 53 or corporate Infoblox, what are the exact Partial (CNAME) setup or ALIAS constraints and SSL certificate renewal workflows?</li>
+              <li>Security &amp; Quotas: Do our largest API payloads fit inside WAF body inspection limits (16-64 KB AWS vs. 128 KB Cloudflare), and what is the false-positive tuning workflow?</li>
+              <li>Resilience: How do we test emergency DNS failover or staging/canary promotion before major peak traffic events?</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -1247,6 +1408,8 @@
     { id: 'ref-aws-flat', code: '[AWS-FLAT]', title: 'Amazon CloudFront Flat-Rate Pricing Plans Documentation', url: 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html' },
     { id: 'ref-aws-ssb', code: '[AWS-SSB]', title: 'Amazon CloudFront Security Savings Bundle (1-Year Commitment & 10% WAF Credit)', url: 'https://aws.amazon.com/cloudfront/pricing/#Security_Savings_Bundle' },
     { id: 'ref-aws-cf-feat', code: '[AWS-FEAT]', title: 'Amazon CloudFront Features, Global PoPs & Continuous Deployment', url: 'https://aws.amazon.com/cloudfront/features/' },
+    { id: 'ref-aws-quotas', code: '[AWS-QTA]', title: 'Amazon CloudFront Quotas (30 GB Max File Size, Origin Response Timeouts, Distribution Limits)', url: 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html' },
+    { id: 'ref-aws-pqc', code: '[AWS-PQC]', title: 'AWS Post-Quantum Cryptography (ML-KEM Hybrid TLS on CloudFront)', url: 'https://aws.amazon.com/security/post-quantum-cryptography/' },
     { id: 'ref-aws-vpc', code: '[AWS-VPC]', title: 'Amazon CloudFront VPC Origins & S3 Origin Access Control (OAC)', url: 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html' },
     { id: 'ref-aws-edge', code: '[AWS-EDGE]', title: 'CloudFront Functions vs. Lambda@Edge Quotas & Pricing', url: 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html' },
     { id: 'ref-aws-waf', code: '[AWS-WAF]', title: 'AWS WAF Official Pricing (Web ACLs, Rules, Bot Control, Fraud Control & Feb 2027 Simplified Pricing)', url: 'https://aws.amazon.com/waf/pricing/' },
@@ -1261,6 +1424,10 @@
     { id: 'ref-cf-net', code: '[CF-NET]', title: 'Cloudflare Global Network (330+ Cities, Anycast Architecture & Protocols)', url: 'https://www.cloudflare.com/network/' },
     { id: 'ref-cf-ddos', code: '[CF-DDOS]', title: 'Cloudflare Autonomous DDoS Protection & Unmetered Mitigation', url: 'https://www.cloudflare.com/ddos/' },
     { id: 'ref-cf-sla', code: '[CF-SLA]', title: 'Cloudflare Enterprise Service Level Agreement (100% Uptime & Developer Product SLAs)', url: 'https://www.cloudflare.com/enterprise-sla/' },
+    { id: 'ref-cf-sup', code: '[CF-SUP]', title: 'Cloudflare Support Response Times & Priority Tiers (P1-P4)', url: 'https://developers.cloudflare.com/support/contacting-cloudflare-support/' },
+    { id: 'ref-cf-limits', code: '[CF-LIM]', title: 'Cloudflare Platform Limits (Upload Sizes, Proxy Read Timeouts, WAF Payload Sizes)', url: 'https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-limits/' },
+    { id: 'ref-cf-cname', code: '[CF-CNM]', title: 'Cloudflare Partial (CNAME) DNS Setup & Secondary DNS (Enterprise)', url: 'https://developers.cloudflare.com/dns/zone-setups/partial-setup/' },
+    { id: 'ref-cf-pqc', code: '[CF-PQC]', title: 'Cloudflare Post-Quantum Cryptography (X25519MLKEM768 Client & Origin TLS)', url: 'https://developers.cloudflare.com/ssl/post-quantum-cryptography/' },
     { id: 'ref-cf-workers', code: '[CF-WRK]', title: 'Cloudflare Workers Official Pricing & Limits', url: 'https://developers.cloudflare.com/workers/platform/pricing/' },
     { id: 'ref-cf-argo', code: '[CF-ARGO]', title: 'Cloudflare Argo Smart Routing Official Pricing & Documentation', url: 'https://developers.cloudflare.com/argo-smart-routing/' },
     { id: 'ref-cf-cr', code: '[CF-CR]', title: 'Cloudflare Cache Reserve & R2 Object Storage Pricing', url: 'https://developers.cloudflare.com/cache/advanced-configuration/cache-reserve/' },
@@ -1312,10 +1479,14 @@
       shieldAdv: $('chkShieldAdv').checked,
       botCommon: $('chkBotCommon').checked,
       botTargeted: $('chkBotTargeted').checked,
+      fraudControl: $('chkFraudControl').checked,
       route53: $('chkRoute53').checked,
       edgeCompute: $('chkEdgeCompute').checked,
       rtLogs: $('chkRtLogs').checked,
+      awsSupport: $('chkAwsSupport').checked,
+      wafEra: $('inWafEra').value,
       wafRules: parseInt($('inWafRules').value, 10),
+      invPaths: parseInt($('inInvPaths').value, 10),
       cfQuote: isNaN(cfQ) || cfQ < 0 ? 0 : cfQ,
       cfArgo: $('chkCfArgo').checked,
       cfWorkers: $('chkCfWorkers').checked,
@@ -1464,16 +1635,21 @@
     });
 
     // 6. AWS WAF Base (Web ACL + Rules + Base Request Inspection)
-    // Shield Advanced includes base WAF up to 50B requests/month & 1,500 WCUs!
+    // Shield Advanced includes base WAF up to 50B requests/month & 1,500 WCUs
     let wafBasePub = 0;
     let wafBaseNote = 'Disabled in Section 2.';
+    const isFeb2027 = inp.wafEra === 'feb2027';
     if (inp.waf) {
       if (inp.shieldAdv) {
         const excessReqs = Math.max(0, monthlyReqs - 50e9);
         wafBasePub = (excessReqs / 1e6) * 0.60;
         wafBaseNote = excessReqs > 0
-          ? `First 50B reqs/mo & Web ACL/rules included in Shield Advanced; excess ${fmtNum(excessReqs, 2)} reqs billed at $0.60/M.`
-          : `Included at $0.00 with AWS Shield Advanced (up to 1,500 WCUs & 50B requests/month per payer ID).`;
+          ? `First 50B reqs/mo included in Shield Advanced; excess ${fmtNum(excessReqs, 2)} reqs billed at $0.60/M.`
+          : `Included at $0.00 with AWS Shield Advanced (up to 1,500 WCUs & 50B reqs/mo per payer ID${isFeb2027 ? '; includes Common Bot Control under Feb 2027 model' : ''}).`;
+      } else if (isFeb2027) {
+        // Feb 1, 2027 simplified AWS WAF: ~$0.01/hr (~$7.30/mo) per protected resource + $0.60/M base reqs (includes Common Bot Control)
+        wafBasePub = 7.30 + (monthlyReqs / 1e6) * 0.60;
+        wafBaseNote = `Feb 2027 simplified rate: ~$7.30/mo protected resource ($0.01/hr) + $0.60/M base reqs (includes Common Bot Control & Anti-DDoS).`;
       } else {
         wafBasePub = 5 + (inp.wafRules * 1) + (monthlyReqs / 1e6) * 0.60;
         wafBaseNote = `Published $5/Web ACL + ${inp.wafRules} rules ($${inp.wafRules}) + $0.60 per 1M inspected requests.`;
@@ -1488,50 +1664,96 @@
       pub: Math.round(wafBasePub), priv: Math.round(wafBasePriv)
     });
 
-    // 7. AWS WAF Bot Control (Common + Targeted)
+    // 7. AWS WAF Bot Control & Fraud Control (ATP/ACFP)
     let botPub = 0;
     const botParts = [];
     if (inp.botCommon) {
-      const cCost = 10 + (Math.max(0, monthlyReqs - 10e6) / 1e6) * 1.00;
-      botPub += cCost;
-      botParts.push('Common ($10/mo + $1.00/M reqs)');
+      if (isFeb2027) {
+        botParts.push('Common Bot Control ($0 extra, bundled into $0.60/M base from Feb 1, 2027)');
+      } else {
+        const cCost = 10 + (Math.max(0, monthlyReqs - 10e6) / 1e6) * 1.00;
+        botPub += cCost;
+        botParts.push('Common Bot ($10/mo + $1.00/M reqs)');
+      }
     }
     if (inp.botTargeted) {
-      // Scoped to dynamic/auth/checkout paths (15% of total requests) per AWS scoping practice
       const scopedReqs = monthlyReqs * 0.15;
-      const tCost = 10 + (scopedReqs / 1e6) * 10.00;
-      botPub += tCost;
-      botParts.push(`Targeted on 15% dynamic/auth paths ($10/mo + $10.00/M; $5/M eff. Feb 2027)`);
+      if (isFeb2027) {
+        const tCost = (scopedReqs / 1e6) * 5.00;
+        botPub += tCost;
+        botParts.push('Targeted Bot on 15% dynamic paths ($5.00/M premium reqs, Feb 2027 model)');
+      } else {
+        const tCost = 10 + (scopedReqs / 1e6) * 10.00;
+        botPub += tCost;
+        botParts.push('Targeted Bot on 15% dynamic paths ($10/mo + $10.00/M reqs)');
+      }
+    }
+    if (inp.fraudControl) {
+      // Model 1% of total requests as login/registration endpoints
+      const authAttempts = monthlyReqs * 0.01;
+      if (isFeb2027) {
+        const fCost = (authAttempts / 1e6) * 5.00;
+        botPub += fCost;
+        botParts.push('Fraud Control ATP/ACFP on 1% auth paths ($5.00/M premium reqs, Feb 2027 model)');
+      } else {
+        const billableAuth = Math.max(0, authAttempts - 10000);
+        const fCost = 10 + (billableAuth / 1000) * 1.00;
+        botPub += fCost;
+        botParts.push('Fraud Control ATP/ACFP on 1% auth paths ($10/mo + $1.00/1K attempts, 10K free)');
+      }
     }
     const ssbCredit = inp.awsSsbWaf ? Math.min(wafBasePriv + botPub, (cfDtoPriv + cfReqsPriv) * 0.10) : 0;
     const botPriv = Math.max(0, botPub * (1 - inp.awsPrivDisc * 0.30) - ssbCredit);
     awsItems.push({
       cat: 'security',
-      name: 'AWS WAF Bot Control (Billed Separately from Shield Adv)',
+      name: 'AWS WAF Bot Control & Fraud Control (Billed Separately from Shield Adv)',
       basis: botParts.length ? (botParts.join(' + ') + (ssbCredit > 0 ? ` (SSB 10% WAF credit applied: -${fmtMoney(ssbCredit)}/mo).` : '.')) : 'Disabled in Section 2.',
       cite: 'ref-aws-waf', citeLabel: '[AWS-WAF]',
       pub: Math.round(botPub), priv: Math.round(botPriv)
     });
 
-    // 8. Route 53 DNS + Edge Compute + Real-Time Logs
+    // 8. Route 53 DNS, Edge Compute, Real-Time Logs & Cache Invalidations
     let r53Pub = 0;
     if (inp.route53) {
-      // Assume ~1 authoritative DNS query per 8 HTTP requests (due to DNS TTL caching)
       const dnsQueries = monthlyReqs / 8;
       const q1 = Math.min(dnsQueries, 1e9) / 1e6 * 0.40;
       const q2 = Math.max(0, dnsQueries - 1e9) / 1e6 * 0.20;
-      r53Pub = 2.50 + q1 + q2; // 5 hosted zones ($0.50 ea)
+      r53Pub = 2.50 + q1 + q2;
     }
     const edgePub = inp.edgeCompute ? ((monthlyReqs * 0.50 / 1e6) * 0.10 + (monthlyReqs * 0.05 / 1e6) * 0.60) : 0;
     const logsPub = inp.rtLogs ? ((monthlyReqs / 1e6) * 0.01) : 0;
-    const auxPub = r53Pub + edgePub + logsPub;
-    const auxPriv = r53Pub + (edgePub + logsPub) * (1 - inp.awsPrivDisc * 0.50);
+    const invPub = Math.max(0, (inp.invPaths || 0) - 1000) * 0.005;
+    const auxPub = r53Pub + edgePub + logsPub + invPub;
+    const auxPriv = r53Pub + (edgePub + logsPub + invPub) * (1 - inp.awsPrivDisc * 0.50);
     awsItems.push({
       cat: 'addons',
-      name: 'Route 53 DNS, Edge Compute & Real-Time Logs',
-      basis: `Route 53 ($0.50/zone + $0.40 to $0.20/M queries) + CF Functions ($0.10/M) / Lambda@Edge ($0.60/M) + Real-Time Logs ($0.01/M lines). ACM TLS certs = $0.00.`,
+      name: 'Route 53 DNS, Edge Compute, Real-Time Logs & Invalidations',
+      basis: `Route 53 ($0.50/zone + $0.40 to $0.20/M queries) + CF Functions ($0.10/M) / Lambda@Edge ($0.60/M) + RT Logs ($0.01/M) + Invalidations (${(inp.invPaths || 0).toLocaleString()} paths, first 1K free, $0.005/path). ACM TLS = $0.00.`,
       cite: 'ref-aws-r53', citeLabel: '[AWS-R53]',
       pub: Math.round(auxPub), priv: Math.round(auxPriv)
+    });
+
+    // 9. Optional Incremental AWS Support Allocation (Business Support tier formula: 10% first $10K, 7% next $70K, 5% next $170K, 3% >$250K)
+    const calcAwsBizSup = spend => {
+      if (spend <= 0) return 0;
+      const s1 = Math.min(spend, 10000) * 0.10;
+      const s2 = Math.min(Math.max(spend - 10000, 0), 70000) * 0.07;
+      const s3 = Math.min(Math.max(spend - 80000, 0), 170000) * 0.05;
+      const s4 = Math.max(spend - 250000, 0) * 0.03;
+      return Math.max(100, s1 + s2 + s3 + s4);
+    };
+    const awsSubPub = awsItems.reduce((s, x) => s + x.pub, 0);
+    const awsSubPriv = awsItems.reduce((s, x) => s + x.priv, 0);
+    const supPub = inp.awsSupport ? calcAwsBizSup(awsSubPub) : 0;
+    const supPriv = inp.awsSupport ? calcAwsBizSup(awsSubPriv) : 0;
+    awsItems.push({
+      cat: 'addons',
+      name: 'AWS Support Allocation (Required for 24/7 SRT Escalation)' + (inp.awsSupport ? '' : ' (Not Added)'),
+      basis: inp.awsSupport
+        ? `Modeled using published AWS Business Support tiers (10% to 3% of monthly spend). Enterprise Support is $15,000/mo org-wide minimum.`
+        : `Not added (assumes existing org-wide AWS Business or Enterprise Support plan covers SRT eligibility).`,
+      cite: 'ref-aws-sup', citeLabel: '[AWS-SUP]',
+      pub: Math.round(supPub), priv: Math.round(supPriv)
     });
 
     const awsPubTotal = awsItems.reduce((s, x) => s + x.pub, 0);
@@ -1760,6 +1982,11 @@
     $('chrMarkerText').textContent = Math.round(inp.chr * 100) + '%';
 
     $('egressFactCallout').innerHTML = `<strong>Origin-Fetch Egress Note:</strong> At <strong>${Math.round(inp.chr*100)}% CHR</strong>, cache misses total <strong>${Math.round(curM.originMissTb)} TB/month</strong>. AWS charges <strong>$0.00/GB</strong> for AWS-origin-to-CloudFront transfer, while AWS S3/EC2 Data Transfer Out to the public Internet is <strong>$0.090 to $0.050/GB</strong> (<strong>${fmtMoney(curM.cf.egressPub)}/mo</strong> list for your selected AWS origin share).${inp.cfQuote === 0 ? ' <em>The Cloudflare line reflects $0 for the Enterprise base contract until you enter a quote in Section 3.</em>' : ''}`;
+
+    const fitsFlatRate = curM.monthlyTb <= 600 && curM.monthlyReqs <= 6e9;
+    $('flatRateEligibilityCallout').innerHTML = fitsFlatRate
+      ? `<strong>CloudFront Flat-Rate Plan Check:</strong> Current volume (${Math.round(curM.monthlyTb)} TB/mo, ${fmtNum(curM.monthlyReqs, 2)} reqs/mo) falls within AWS CloudFront Flat-Rate Premium self-service ceilings (up to 600 TB and 6B reqs/mo per distribution).`
+      : `<strong>CloudFront Flat-Rate Plan Check:</strong> Current volume (${Math.round(curM.monthlyTb)} TB/mo, ${fmtNum(curM.monthlyReqs, 2)} reqs/mo) exceeds CloudFront Flat-Rate Premium self-service ceilings (600 TB / 6B reqs/mo per distribution); PAYG or custom PPA pricing applies.`;
   }
 
   function renderPricingTables(inp, m) {
@@ -1849,6 +2076,7 @@
     $('valAvgToPeak').textContent = Math.round(inp.avgToPeak * 100) + '%';
     $('valApacShare').textContent = Math.round(inp.apacShare * 100) + '%';
     $('valWafRules').textContent = inp.wafRules + ' rules';
+    $('valInvPaths').textContent = inp.invPaths.toLocaleString() + ' paths';
     $('valAwsPrivSlider').textContent = inp.awsPrivDisc === 0 ? '0% (Public List)' : `-${Math.round(inp.awsPrivDisc*100)}% Private`;
     $('valCfPrivSlider').textContent = inp.cfPrivDisc === 0 ? '0% (Quote Baseline)' : `-${Math.round(inp.cfPrivDisc*100)}% Private`;
 
@@ -2033,10 +2261,14 @@
     $('chkShieldAdv').checked = true;
     $('chkBotCommon').checked = true;
     $('chkBotTargeted').checked = false;
+    $('chkFraudControl').checked = false;
     $('chkRoute53').checked = true;
     $('chkEdgeCompute').checked = true;
     $('chkRtLogs').checked = true;
+    $('chkAwsSupport').checked = false;
+    $('inWafEra').value = 'current';
     $('inWafRules').value = 15;
+    $('inInvPaths').value = 5000;
     $('inCfQuote').value = 0;
     $('chkCfArgo').checked = false;
     $('chkCfWorkers').checked = true;
@@ -2084,6 +2316,25 @@
     showToast('Factual comparison copied to clipboard');
   });
 
+  $('btnExportCsv').addEventListener('click', () => {
+    const { inp, m } = lastData;
+    const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const rows = [
+      ['Vendor', 'Component', 'Published Rate Basis', 'Public / Base Monthly ($)', 'Private Adjusted Monthly ($)', '3-Year Private ($)']
+    ];
+    m.aws.items.forEach(it => rows.push(['AWS CloudFront Stack', it.name, it.basis, it.pub, it.priv, it.priv * 36]));
+    rows.push(['AWS CloudFront Stack', 'TOTAL', 'AWS Private Slider: -' + Math.round(inp.awsPrivDisc*100) + '%', m.aws.pubMonthly, m.aws.privMonthly, m.aws.priv3Yr]);
+    m.cf.items.forEach(it => rows.push(['Cloudflare + AWS Origin Egress', it.name, it.basis, it.pub, it.priv, it.priv * 36]));
+    rows.push(['Cloudflare + AWS Origin Egress', 'TOTAL', 'CF Private Slider: -' + Math.round(inp.cfPrivDisc*100) + '%', m.cf.pubMonthly, m.cf.privMonthly, m.cf.priv3Yr]);
+    const csv = rows.map(r => r.map(esc).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cloudfront-vs-cloudflare-pricing.csv';
+    a.click();
+    showToast('Exported pricing CSV');
+  });
+
   $('btnExportJson').addEventListener('click', () => {
     const data = { exportedAt: new Date().toISOString(), inputs: readInputs() };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -2109,9 +2360,32 @@
         if (d.avgToPeak !== undefined) $('inAvgToPeak').value = d.avgToPeak <= 1 ? Math.round(d.avgToPeak * 100) : d.avgToPeak;
         if (d.apacShare !== undefined) $('inApacShare').value = d.apacShare <= 1 ? Math.round(d.apacShare * 100) : d.apacShare;
         if (d.originHost) $('inOriginHost').value = d.originHost;
+        if (d.originShield !== undefined) $('chkOriginShield').checked = !!d.originShield;
+        if (d.waf !== undefined) $('chkWaf').checked = !!d.waf;
+        if (d.shieldAdv !== undefined) $('chkShieldAdv').checked = !!d.shieldAdv;
+        if (d.botCommon !== undefined) $('chkBotCommon').checked = !!d.botCommon;
+        if (d.botTargeted !== undefined) $('chkBotTargeted').checked = !!d.botTargeted;
+        if (d.fraudControl !== undefined) $('chkFraudControl').checked = !!d.fraudControl;
+        if (d.route53 !== undefined) $('chkRoute53').checked = !!d.route53;
+        if (d.edgeCompute !== undefined) $('chkEdgeCompute').checked = !!d.edgeCompute;
+        if (d.rtLogs !== undefined) $('chkRtLogs').checked = !!d.rtLogs;
+        if (d.awsSupport !== undefined) $('chkAwsSupport').checked = !!d.awsSupport;
+        if (d.wafEra) $('inWafEra').value = d.wafEra;
+        if (d.wafRules !== undefined) $('inWafRules').value = d.wafRules;
+        if (d.invPaths !== undefined) $('inInvPaths').value = d.invPaths;
         if (d.cfQuote !== undefined) $('inCfQuote').value = d.cfQuote;
+        if (d.cfArgo !== undefined) $('chkCfArgo').checked = !!d.cfArgo;
+        if (d.cfWorkers !== undefined) $('chkCfWorkers').checked = !!d.cfWorkers;
+        if (d.cfCacheReserve !== undefined) $('chkCfCacheReserve').checked = !!d.cfCacheReserve;
         if (d.awsPrivDisc !== undefined) $('inAwsPrivSlider').value = d.awsPrivDisc <= 1 ? Math.round(d.awsPrivDisc * 100) : d.awsPrivDisc;
+        if (d.awsSsbWaf !== undefined) $('inAwsSsbWaf').checked = !!d.awsSsbWaf;
         if (d.cfPrivDisc !== undefined) $('inCfPrivSlider').value = d.cfPrivDisc <= 1 ? Math.round(d.cfPrivDisc * 100) : d.cfPrivDisc;
+        if (d.pci !== undefined) $('chkPci').checked = !!d.pci;
+        if (d.soc2 !== undefined) $('chkSoc2').checked = !!d.soc2;
+        if (d.hipaa !== undefined) $('chkHipaa').checked = !!d.hipaa;
+        if (d.fedramp !== undefined) $('chkFedramp').checked = !!d.fedramp;
+        if (d.gdpr !== undefined) $('chkGdpr').checked = !!d.gdpr;
+        if (d.china !== undefined) $('chkChina').checked = !!d.china;
         renderAll();
         showToast('Imported configuration JSON');
       } catch {
